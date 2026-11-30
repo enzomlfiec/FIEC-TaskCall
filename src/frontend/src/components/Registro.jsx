@@ -93,7 +93,11 @@ function Registro({ isClaro = false }) {
       <div className="flex flex-col relative w-full items-center justify-center gap-4">
         <img
           id="logo"
-          src={isClaro ? "/assets/logo/logo-hor-claro.png" : "/assets/logo/logo-hor.png"}
+          src={
+            isClaro
+              ? "/assets/logo/logo-hor-claro.png"
+              : "/assets/logo/logo-hor.png"
+          }
           alt="Logo FIEC Taskcall"
           className="w-full max-w-125 px-4"
         />

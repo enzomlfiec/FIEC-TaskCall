@@ -1,5 +1,15 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
 
+let authToken = null;
+
+export function setAuthToken(token) {
+    authToken = token || null;
+}
+
+export function getAuthToken() {
+    return authToken;
+}
+
 export class ApiError extends Error {
     constructor(message, status, data = null) {
         super(message);
@@ -23,7 +33,7 @@ function extrairMensagemErro(data, status) {
 }
 
 export async function apiRequest(endpoint, options = {}) {
-    const token = localStorage.getItem("taskcall:token");
+    const token = getAuthToken();
     const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
     const headers = {
         Accept: "application/json",
@@ -60,8 +70,7 @@ export async function apiRequest(endpoint, options = {}) {
 
     if (!response.ok) {
         if (response.status === 401 && !options.skipAuthReset) {
-            localStorage.removeItem("taskcall:token");
-            localStorage.removeItem("taskcall:usuario");
+            setAuthToken(null);
         }
         throw new ApiError(extrairMensagemErro(data, response.status), response.status, data);
     }

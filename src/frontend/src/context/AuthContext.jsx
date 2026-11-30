@@ -1,73 +1,56 @@
 import React from "react";
-import { authApi } from "../services/api";
+import { authApi, getAuthToken, setAuthToken } from "../services/api";
 
 const AuthContext = React.createContext(null);
 
-function lerUsuarioCache() {
-    try {
-        const bruto = localStorage.getItem("taskcall:usuario");
-        return bruto ? JSON.parse(bruto) : null;
-    } catch {
-        return null;
-    }
-}
-
 export function AuthProvider({ children }) {
-    const [usuario, setUsuario] = React.useState(() => lerUsuarioCache());
-    const [carregando, setCarregando] = React.useState(() => Boolean(localStorage.getItem("taskcall:token")));
+    const [usuario, setUsuario] = React.useState(null);
+    const [token, setToken] = React.useState(null);
+    const [carregando] = React.useState(false);
 
     const carregarSessao = React.useCallback(async () => {
-        const token = localStorage.getItem("taskcall:token");
-        if (!token) {
+        if (!getAuthToken()) {
             setUsuario(null);
-            setCarregando(false);
+            setToken(null);
             return null;
         }
 
         try {
             const dados = await authApi.me();
-            localStorage.setItem("taskcall:usuario", JSON.stringify(dados));
             setUsuario(dados);
             return dados;
         } catch {
-            localStorage.removeItem("taskcall:token");
-            localStorage.removeItem("taskcall:usuario");
+            setAuthToken(null);
+            setToken(null);
             setUsuario(null);
             return null;
-        } finally {
-            setCarregando(false);
         }
     }, []);
 
-    React.useEffect(() => {
-        carregarSessao();
-    }, [carregarSessao]);
-
     const entrar = React.useCallback(async (credenciais) => {
         const resposta = await authApi.login(credenciais);
-        localStorage.setItem("taskcall:token", resposta.token);
-        localStorage.setItem("taskcall:usuario", JSON.stringify(resposta.usuario));
+        setAuthToken(resposta.token);
+        setToken(resposta.token);
         setUsuario(resposta.usuario);
         return resposta;
     }, []);
 
     const sair = React.useCallback(async () => {
         try {
-            if (localStorage.getItem("taskcall:token")) {
+            if (getAuthToken()) {
                 await authApi.logout();
             }
         } catch {
             // Mesmo se o token já tiver expirado, limpa a sessão local
         } finally {
-            localStorage.removeItem("taskcall:token");
-            localStorage.removeItem("taskcall:usuario");
+            setAuthToken(null);
+            setToken(null);
             setUsuario(null);
         }
     }, []);
 
     const atualizarUsuario = React.useCallback((novoUsuario) => {
         if (!novoUsuario) return;
-        localStorage.setItem("taskcall:usuario", JSON.stringify(novoUsuario));
         setUsuario(novoUsuario);
     }, []);
 
@@ -76,7 +59,7 @@ export function AuthProvider({ children }) {
             value={{
                 usuario,
                 carregando,
-                autenticado: Boolean(usuario && localStorage.getItem("taskcall:token")),
+                autenticado: Boolean(usuario && token),
                 entrar,
                 sair,
                 atualizarUsuario,
