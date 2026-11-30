@@ -135,7 +135,11 @@ const Inbox = ({ collapsed, setCollapsed }) => {
         const adaptado = adaptarChamadoApi(chamadoBrutoAtualizado, favSet);
 
         setChamados((listaAtual) => {
-            if (!incluirRecusados && adaptado.triagem_status === "recusado") {
+            if (
+                usuario?.perfil === "coordenador" &&
+                !incluirRecusados &&
+                (adaptado.triagem_status === "recusado" || adaptado.status === "recusado")
+            ) {
                 return listaAtual.filter((c) => Number(c.id) !== Number(adaptado.id));
             }
             const existe = listaAtual.some((c) => Number(c.id) === Number(adaptado.id));
@@ -164,6 +168,7 @@ const Inbox = ({ collapsed, setCollapsed }) => {
                 if (filtro === "naoVisualizado") return chamado.status === "naoVisualizado";
                 if (filtro === "emProgresso") return chamado.status === "emProgresso";
                 if (filtro === "resolvido") return chamado.status === "resolvido";
+                if (filtro === "recusado") return chamado.status === "recusado";
                 if (filtro === "urgentes") {
                     return Boolean(PRIORIDADE_META[chamado.prioridade]?.urgente);
                 }

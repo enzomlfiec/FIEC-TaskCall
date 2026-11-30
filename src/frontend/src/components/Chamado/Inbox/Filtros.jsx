@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
+import { isTecnicoTi } from "../../../utils/chamadoAdapter";
 
 const Filtros = ({ filtrosSelecionados, setFiltrosSelecionados }) => {
   const [aberto, setAberto] = useState(true);
   const { usuario } = useAuth();
-  const isTi = usuario?.perfil === "ti";
+  const isTi = isTecnicoTi(usuario);
 
   const tiposChamados = [
     { id: "todos", label: "Todos os Chamados", bg: "bg-fundo-razo" },
@@ -16,6 +17,9 @@ const Filtros = ({ filtrosSelecionados, setFiltrosSelecionados }) => {
     { id: "emProgresso", label: "Em Progresso", bg: "bg-sec-azul/10 border border-sec-azul/30 text-sec-azul" },
     { id: "urgentes", label: "Chamados Urgentes", bg: "bg-sec-vermelho/10 border border-sec-vermelho/30 text-sec-vermelho" },
     { id: "resolvido", label: "Resolvidos", bg: "bg-sec-verde/10 border border-sec-verde/30 text-sec-verde" },
+    ...(!isTi
+      ? [{ id: "recusado", label: "Recusados", bg: "bg-sec-vermelho/10 border border-sec-vermelho/30 text-sec-vermelho" }]
+      : []),
   ];
 
   function handleFiltros(id) {

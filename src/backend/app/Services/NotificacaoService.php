@@ -47,8 +47,16 @@ class NotificacaoService
         ?int $excluirUsuarioId = null
     ): void {
         try {
-            $destinatarios = Usuario::where('perfil', $perfil)
+            $destinatarios = Usuario::query()
                 ->where('ativo', true)
+                ->where(function ($query) use ($perfil) {
+                    if ($perfil === 'ti') {
+                        $query->where('perfil', 'ti')
+                            ->orWhereRaw("LOWER(TRIM(COALESCE(funcao, ''))) IN ('técnico', 'tecnico')");
+                    } else {
+                        $query->where('perfil', $perfil);
+                    }
+                })
                 ->when($excluirUsuarioId !== null, fn ($q) => $q->where('id_usuario', '!=', $excluirUsuarioId))
                 ->pluck('id_usuario');
 

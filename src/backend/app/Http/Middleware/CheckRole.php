@@ -12,7 +12,12 @@ class CheckRole
     {
         $usuario = $request->user();
 
-        if (!$usuario || !in_array($usuario->perfil, $roles)) {
+        $autorizado = $usuario && (
+            in_array($usuario->perfil, $roles, true)
+            || (in_array('ti', $roles, true) && $usuario->isEquipeTi())
+        );
+
+        if (!$autorizado) {
             return response()->json([
                 'mensagem' => 'Você não tem permissão para acessar este recurso.'
             ], 403);

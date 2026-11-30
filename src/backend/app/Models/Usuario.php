@@ -76,6 +76,17 @@ class Usuario extends Authenticatable
         return url('/api/fotos-perfil/' . basename($this->foto_perfil));
     }
 
+    public function isEquipeTi(): bool
+    {
+        if ($this->perfil === 'ti') {
+            return true;
+        }
+
+        $funcaoNormalizada = mb_strtolower(trim((string) $this->funcao), 'UTF-8');
+
+        return in_array($funcaoNormalizada, ['técnico', 'tecnico'], true);
+    }
+
     public function chamados(): HasMany
     {
         return $this->hasMany(Chamado::class, 'id_usuario', 'id_usuario');

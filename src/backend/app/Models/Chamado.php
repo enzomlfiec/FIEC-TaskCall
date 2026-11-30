@@ -13,6 +13,7 @@ class Chamado extends Model
         'naoVisualizado',
         'emProgresso',
         'resolvido',
+        'recusado',
     ];
 
     public const PRIORIDADES = [

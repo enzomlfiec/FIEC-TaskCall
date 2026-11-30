@@ -1,5 +1,6 @@
 import {
     CircleCheck,
+    CircleX,
     Clock4,
     Ellipsis,
     MessageCircleWarning,
@@ -10,6 +11,7 @@ export const STATUS_OFICIAIS = [
     "naoVisualizado",
     "emProgresso",
     "resolvido",
+    "recusado",
 ];
 
 export const STATUS_TI_PERMITIDOS = [
@@ -47,6 +49,13 @@ export const STATUS_META = {
         bgClass: "bg-sec-verde",
         icone: CircleCheck,
     },
+    recusado: {
+        id: "recusado",
+        nome: "Recusado",
+        cor: "sec-vermelho",
+        bgClass: "bg-sec-vermelho",
+        icone: CircleX,
+    },
 };
 
 export const PRIORIDADES_OFICIAIS = ["Regular", "URGENTE"];
@@ -66,6 +75,14 @@ export const PRIORIDADE_META = {
 
 export function isProfessor(usuario) {
     return String(usuario?.funcao || "").trim().toLowerCase() === "professor";
+}
+
+export function isTecnicoTi(usuario) {
+    if (usuario?.perfil === "ti") {
+        return true;
+    }
+    const funcao = String(usuario?.funcao || "").trim().toLowerCase();
+    return funcao === "técnico" || funcao === "tecnico";
 }
 
 export function normalizarPrioridade(prioridade) {

@@ -30,15 +30,21 @@ class ChamadoController extends Controller
             'visualizadoPor:id_usuario,nome,funcao',
         ]);
 
-        if ($usuario->perfil === 'usuario' || $request->boolean('meus')) {
+        if ($usuario->isEquipeTi()) {
+            $query->where('status', '!=', 'emAnalise')
+                ->where('status', '!=', 'recusado')
+                ->where('triagem_status', 'aprovado');
+        } elseif ($usuario->perfil === 'coordenador') {
+            if (!$request->boolean('incluir_recusados')) {
+                $query->where('triagem_status', '!=', 'recusado')
+                    ->where('status', '!=', 'recusado');
+            }
+        } else {
             $query->where('id_usuario', $usuario->id_usuario);
         }
 
-        if ($usuario->perfil === 'ti') {
-            $query->where('status', '!=', 'emAnalise')
-                ->where('triagem_status', 'aprovado');
-        } elseif (!$request->boolean('incluir_recusados')) {
-            $query->where('triagem_status', '!=', 'recusado');
+        if ($request->boolean('meus')) {
+            $query->where('id_usuario', $usuario->id_usuario);
         }
 
         return $query;
@@ -126,18 +132,18 @@ class ChamadoController extends Controller
             'visualizadoPor:id_usuario,nome,funcao',
         ])->findOrFail($id);
 
-        if ($usuario->perfil === 'usuario' && (int) $chamado->id_usuario !== (int) $usuario->id_usuario) {
+        if ($usuario->isEquipeTi()) {
+            if ($chamado->status === 'emAnalise' || $chamado->status === 'recusado' || $chamado->triagem_status !== 'aprovado') {
+                return response()->json([
+                    'erro' => 'Este chamado ainda aguarda aprovação da coordenação ou não está disponível para atendimento da TI.',
+                ], 403);
+            }
+        } elseif ($usuario->perfil !== 'coordenador' && (int) $chamado->id_usuario !== (int) $usuario->id_usuario) {
             return response()->json(['erro' => 'Você não tem permissão para visualizar este chamado.'], 403);
         }
 
-        if ($usuario->perfil === 'ti' && ($chamado->status === 'emAnalise' || $chamado->triagem_status !== 'aprovado')) {
-            return response()->json([
-                'erro' => 'Este chamado ainda aguarda aprovação da coordenação e não está disponível para a equipe de TI.',
-            ], 403);
-        }
-
         // Registrar condição de visualização quando um técnico de TI abre o chamado pela primeira vez
-        if ($usuario->perfil === 'ti' && $chamado->visualizado_em === null) {
+        if ($usuario->isEquipeTi() && $chamado->visualizado_em === null) {
             $chamado->update([
                 'visualizado_em' => now(),
                 'visualizado_por' => $usuario->id_usuario,
@@ -318,6 +324,8 @@ class ChamadoController extends Controller
 
         if ($dados['decisao'] === 'aprovado' && $chamado->status === 'emAnalise') {
             $updates['status'] = 'naoVisualizado';
+        } elseif ($dados['decisao'] === 'recusado') {
+            $updates['status'] = 'recusado';
         }
 
         if (!empty($dados['prioridade'])) {
@@ -392,7 +400,7 @@ class ChamadoController extends Controller
     {
         $usuario = $request->user();
 
-        if ($usuario->perfil !== 'ti') {
+        if (!$usuario->isEquipeTi()) {
             return response()->json([
                 'erro' => 'Somente a equipe de TI autorizada pode alterar o status oficial do atendimento.',
             ], 403);
@@ -406,7 +414,7 @@ class ChamadoController extends Controller
 
         $chamado = Chamado::findOrFail($id);
 
-        if ($chamado->status === 'emAnalise' || $chamado->triagem_status !== 'aprovado') {
+        if ($chamado->status === 'emAnalise' || $chamado->status === 'recusado' || $chamado->triagem_status !== 'aprovado') {
             return response()->json([
                 'erro' => 'Somente chamados aprovados pela coordenação podem ser atualizados pela equipe de TI.',
             ], 403);
@@ -421,19 +429,6 @@ class ChamadoController extends Controller
         $statusAnterior = $chamado->status;
         $statusNovo = $dados['status'];
 
-        // C05 [FS002]: Encerramento exige atendimento com solução registrada
-        if ($statusNovo === 'resolvido') {
-            $possuiSolucao = ChamadoAtendimento::where('cod_chamado', $chamado->cod_chamado)
-                ->where('tipo_registro', 'solucao')
-                ->exists();
-
-            if (!$possuiSolucao) {
-                return response()->json([
-                    'erro' => 'Para marcar o chamado como resolvido, registre primeiro o atendimento e a solução encontrada.',
-                ], 422);
-            }
-        }
-
         $chamado->update([
             'status' => $statusNovo,
             'prioridade' => $dados['prioridade'] ?? $chamado->prioridade,
@@ -447,6 +442,7 @@ class ChamadoController extends Controller
             'naoVisualizado' => 'Não Visualizado',
             'emProgresso' => 'Em Progresso',
             'resolvido' => 'Resolvido',
+            'recusado' => 'Recusado',
         ];
 
         $rotuloAnterior = $rotulos[$statusAnterior] ?? $statusAnterior;
@@ -478,6 +474,15 @@ class ChamadoController extends Controller
             );
         }
 
+        $this->notificacoes->notificarPerfil(
+            'coordenador',
+            $chamado->cod_chamado,
+            'status',
+            "Atualização do chamado #{$chamado->cod_chamado}",
+            "O status do chamado \"{$chamado->titulo}\" foi atualizado para {$rotuloNovo} por {$usuario->nome}.",
+            $usuario->id_usuario
+        );
+
         $chamado->load([
             'usuario:id_usuario,nome,email,funcao,perfil,possui_rm,iuid_usuario,ativo',
             'equipamento.sala',
@@ -496,7 +501,7 @@ class ChamadoController extends Controller
     {
         $usuario = $request->user();
 
-        if (!in_array($usuario->perfil, ['ti', 'coordenador'], true)) {
+        if (!$usuario->isEquipeTi() && $usuario->perfil !== 'coordenador') {
             return response()->json([
                 'erro' => 'Você não possui permissão para alterar a prioridade.',
             ], 403);
@@ -508,7 +513,7 @@ class ChamadoController extends Controller
 
         $chamado = Chamado::findOrFail($id);
 
-        if ($usuario->perfil === 'ti' && ($chamado->status === 'emAnalise' || $chamado->triagem_status !== 'aprovado')) {
+        if ($usuario->isEquipeTi() && ($chamado->status === 'emAnalise' || $chamado->status === 'recusado' || $chamado->triagem_status !== 'aprovado')) {
             return response()->json([
                 'erro' => 'Este chamado ainda aguarda aprovação da coordenação.',
             ], 403);
@@ -548,7 +553,7 @@ class ChamadoController extends Controller
     {
         $usuario = $request->user();
 
-        if ($usuario->perfil !== 'ti') {
+        if (!$usuario->isEquipeTi()) {
             return response()->json([
                 'erro' => 'Somente a equipe de TI pode registrar atendimentos técnicos.',
             ], 403);
@@ -556,7 +561,7 @@ class ChamadoController extends Controller
 
         $chamado = Chamado::findOrFail($id);
 
-        if ($chamado->status === 'emAnalise' || $chamado->triagem_status !== 'aprovado') {
+        if ($chamado->status === 'emAnalise' || $chamado->status === 'recusado' || $chamado->triagem_status !== 'aprovado') {
             return response()->json([
                 'erro' => 'Somente chamados aprovados pela coordenação podem receber atendimento da TI.',
             ], 403);
@@ -636,6 +641,17 @@ class ChamadoController extends Controller
             );
         }
 
+        $this->notificacoes->notificarPerfil(
+            'coordenador',
+            $chamado->cod_chamado,
+            'atendimento',
+            "Atendimento registrado no chamado #{$chamado->cod_chamado}",
+            $dados['tipo_registro'] === 'solucao'
+                ? "A TI registrou uma solução para o chamado \"{$chamado->titulo}\"."
+                : "A TI registrou uma pendência no atendimento do chamado \"{$chamado->titulo}\".",
+            $usuario->id_usuario
+        );
+
         $chamado->refresh()->load([
             'usuario:id_usuario,nome,email,funcao,perfil,possui_rm,iuid_usuario,ativo',
             'equipamento.sala',
@@ -658,7 +674,7 @@ class ChamadoController extends Controller
         $usuario = $request->user();
         $chamado = Chamado::findOrFail($id);
 
-        $podeReabrir = $usuario->perfil === 'ti'
+        $podeReabrir = $usuario->isEquipeTi()
             || ((int) $chamado->id_usuario === (int) $usuario->id_usuario);
 
         if (!$podeReabrir) {
@@ -701,7 +717,7 @@ class ChamadoController extends Controller
             ],
         ]);
 
-        if ($usuario->perfil !== 'ti') {
+        if (!$usuario->isEquipeTi()) {
             $this->notificacoes->notificarPerfil(
                 'ti',
                 $chamado->cod_chamado,

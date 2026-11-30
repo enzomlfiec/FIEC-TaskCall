@@ -24,9 +24,9 @@ import {
     STATUS_TI_PERMITIDOS,
     TRIAGEM_LABELS,
     adaptarChamadoApi,
-    formatarDataTaskCall,
     getStatusMeta,
     isProfessor,
+    isTecnicoTi,
     lerFavoritosUsuario,
     normalizarPrioridade,
 } from "../../../utils/chamadoAdapter";
@@ -98,7 +98,12 @@ const ChamadoBullet = ({
             setDetalhe(adaptado);
             setNovoStatus(adaptado.status);
             setNovaPrioridade(normalizarPrioridade(adaptado.prioridade));
-            if (usuario?.perfil === "ti" && !mockInfo.visualizado && adaptado.visualizado) {
+            if (
+                adaptado.status !== mockInfo.status ||
+                adaptado.triagem_status !== mockInfo.triagem_status ||
+                adaptado.prioridade !== mockInfo.prioridade ||
+                (isTecnicoTi(usuario) && !mockInfo.visualizado && adaptado.visualizado)
+            ) {
                 onChamadoAtualizado(dados);
             }
         } catch {
@@ -182,7 +187,7 @@ const ChamadoBullet = ({
 
     async function handleSalvarPrioridade(valor) {
         setNovaPrioridade(valor);
-        if (!["ti", "coordenador"].includes(usuario?.perfil)) return;
+        if (!isTecnicoTi(usuario) && usuario?.perfil !== "coordenador") return;
         try {
             const res = await chamadosApi.atualizarPrioridade(detalhe.id, { prioridade: valor });
             const favSet = new Set(lerFavoritosUsuario(usuario?.id_usuario));
@@ -273,7 +278,7 @@ const ChamadoBullet = ({
     const prioridadeInfo = PRIORIDADE_META[detalhe.prioridade] || PRIORIDADE_META.Regular;
     const checkado = checkedInboxes.includes(index);
 
-    const isTi = usuario?.perfil === "ti";
+    const isTi = isTecnicoTi(usuario);
     const isCoordenadora = usuario?.perfil === "coordenador";
     const isSolicitanteDono = Number(usuario?.id_usuario) === Number(detalhe.id_usuario);
     const podeReabrir = detalhe.status === "resolvido" && (isTi || isSolicitanteDono);
@@ -438,7 +443,7 @@ const ChamadoBullet = ({
                                 Prioridade: {detalhe.prioridade}
                             </span>
 
-                            {detalhe.status !== "emAnalise" && (
+                            {detalhe.status !== "emAnalise" && detalhe.status !== "recusado" && (
                                 <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-fundo-medio border border-borda/25 text-sec">
                                     {detalhe.visualizado ? "Visualizado pela TI" : "Não visualizado pela TI"}
                                 </span>
@@ -688,7 +693,10 @@ const ChamadoBullet = ({
                             </button>
                         )}
 
-                        {isCoordenadora && detalhe.status !== "resolvido" && (
+                        {isCoordenadora &&
+                            detalhe.status !== "resolvido" &&
+                            detalhe.status !== "recusado" &&
+                            detalhe.triagem_status !== "recusado" && (
                             <>
                                 {detalhe.triagem_status !== "recusado" && (
                                     <button
