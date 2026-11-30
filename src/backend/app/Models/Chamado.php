@@ -16,10 +16,8 @@ class Chamado extends Model
     ];
 
     public const PRIORIDADES = [
-        'Muito alta',
-        'Alta',
-        'Média',
-        'Baixa',
+        'Regular',
+        'URGENTE',
     ];
 
     public const TRIAGEM_STATUS = [

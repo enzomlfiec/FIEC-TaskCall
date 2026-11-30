@@ -279,7 +279,7 @@ function GerenciarUsuarios({ collapsed, setCollapsed }) {
                                     />
                                     <input
                                         type="text"
-                                        placeholder="Função institucional (ex: Professor, Secretário)"
+                                        placeholder="Função institucional (ex: Professor, Técnico)"
                                         value={funcao}
                                         onChange={(e) => setFuncao(e.target.value)}
                                         className="rounded-lg border border-borda/30 bg-fundo-razo p-2.5 text-sm text-pri"

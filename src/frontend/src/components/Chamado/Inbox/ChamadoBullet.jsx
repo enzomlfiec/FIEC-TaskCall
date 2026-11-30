@@ -26,7 +26,9 @@ import {
     adaptarChamadoApi,
     formatarDataTaskCall,
     getStatusMeta,
+    isProfessor,
     lerFavoritosUsuario,
+    normalizarPrioridade,
 } from "../../../utils/chamadoAdapter";
 
 const ChamadoBullet = ({
@@ -47,7 +49,7 @@ const ChamadoBullet = ({
     // Controles para TI (RF06 / C05 / C06)
     const [novoStatus, setNovoStatus] = React.useState(mockInfo.status);
     const [comentarioStatus, setComentarioStatus] = React.useState("");
-    const [novaPrioridade, setNovaPrioridade] = React.useState(mockInfo.prioridade || "Média");
+    const [novaPrioridade, setNovaPrioridade] = React.useState(normalizarPrioridade(mockInfo.prioridade));
     const [mostrarFormAtendimento, setMostrarFormAtendimento] = React.useState(false);
     const [procedimentos, setProcedimentos] = React.useState("");
     const [materiais, setMateriais] = React.useState("");
@@ -61,7 +63,7 @@ const ChamadoBullet = ({
     React.useEffect(() => {
         setDetalhe(mockInfo);
         setNovoStatus(mockInfo.status);
-        setNovaPrioridade(mockInfo.prioridade || "Média");
+        setNovaPrioridade(normalizarPrioridade(mockInfo.prioridade));
     }, [mockInfo]);
 
     const symbolStatus = React.useMemo(() => {
@@ -95,7 +97,7 @@ const ChamadoBullet = ({
             const adaptado = adaptarChamadoApi(dados, favSet);
             setDetalhe(adaptado);
             setNovoStatus(adaptado.status);
-            setNovaPrioridade(adaptado.prioridade || "Média");
+            setNovaPrioridade(normalizarPrioridade(adaptado.prioridade));
             if (usuario?.perfil === "ti" && !mockInfo.visualizado && adaptado.visualizado) {
                 onChamadoAtualizado(dados);
             }
@@ -268,14 +270,14 @@ const ChamadoBullet = ({
 
     const statusInfo = getStatusMeta(detalhe.status);
     const IconeStatus = statusInfo.icone;
-    const prioridadeInfo = PRIORIDADE_META[detalhe.prioridade] || PRIORIDADE_META["Média"];
+    const prioridadeInfo = PRIORIDADE_META[detalhe.prioridade] || PRIORIDADE_META.Regular;
     const checkado = checkedInboxes.includes(index);
 
     const isTi = usuario?.perfil === "ti";
     const isCoordenadora = usuario?.perfil === "coordenador";
     const isSolicitanteDono = Number(usuario?.id_usuario) === Number(detalhe.id_usuario);
     const podeReabrir = detalhe.status === "resolvido" && (isTi || isSolicitanteDono);
-    const podeReutilizar = (usuario?.perfil === "usuario" || isCoordenadora) && isSolicitanteDono;
+    const podeReutilizar = isProfessor(usuario) && isSolicitanteDono;
 
     function handleCheck() {
         if (checkedInboxes.includes(index)) {
@@ -646,78 +648,6 @@ const ChamadoBullet = ({
                                         </div>
                                     </form>
                                 )}
-                            </section>
-                        )}
-
-                        {/* Atendimentos Técnicos Registrados (C06) */}
-                        {detalhe.atendimentos && detalhe.atendimentos.length > 0 && (
-                            <section>
-                                <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-borda">
-                                    Atendimentos e Soluções ({detalhe.atendimentos.length})
-                                </h2>
-                                <div className="flex flex-col gap-2.5">
-                                    {detalhe.atendimentos.map((at) => (
-                                        <div
-                                            key={at.id}
-                                            className="rounded-2xl border border-borda/25 bg-fundo-medio/70 p-3.5 text-xs sm:text-sm"
-                                        >
-                                            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                                                <span className="font-bold text-pri">
-                                                    {at.tipo_registro === "solucao" ? "Solução Registrada" : "Pendência Registrada"}
-                                                    {at.tecnico?.nome ? ` • ${at.tecnico.nome}` : ""}
-                                                </span>
-                                                <span className="text-[11px] text-borda">
-                                                    {formatarDataTaskCall(at.created_at)}
-                                                </span>
-                                            </div>
-                                            <p className="text-sec">
-                                                <strong className="text-pri">Procedimentos:</strong> {at.procedimentos}
-                                            </p>
-                                            {at.materiais && (
-                                                <p className="text-sec mt-0.5">
-                                                    <strong className="text-pri">Materiais:</strong> {at.materiais}
-                                                </p>
-                                            )}
-                                            {at.solucao && (
-                                                <p className="text-sec-verde mt-0.5">
-                                                    <strong>Solução:</strong> {at.solucao}
-                                                </p>
-                                            )}
-                                            {at.pendencia && (
-                                                <p className="text-sec-amarelo mt-0.5">
-                                                    <strong>Pendência:</strong> {at.pendencia}
-                                                </p>
-                                            )}
-                                            {at.orientacoes && (
-                                                <p className="text-sec mt-0.5">
-                                                    <strong className="text-pri">Orientações:</strong> {at.orientacoes}
-                                                </p>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                            </section>
-                        )}
-
-                        {/* Histórico de Alterações (RF04 / RF07) */}
-                        {detalhe.historicos && detalhe.historicos.length > 0 && (
-                            <section>
-                                <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-borda">
-                                    Histórico do Chamado
-                                </h2>
-                                <div className="flex flex-col gap-2">
-                                    {detalhe.historicos.map((h) => (
-                                        <div
-                                            key={h.id}
-                                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 rounded-xl border border-borda/20 bg-fundo-razo/60 px-3.5 py-2 text-xs"
-                                        >
-                                            <span className="text-pri">{h.descricao_evento}</span>
-                                            <span className="text-borda shrink-0">
-                                                {formatarDataTaskCall(h.created_at)}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
                             </section>
                         )}
                     </div>

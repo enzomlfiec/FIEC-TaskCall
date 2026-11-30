@@ -28,8 +28,6 @@ class ChamadoController extends Controller
             'responsavelTi:id_usuario,nome,email,funcao,perfil',
             'triadoPor:id_usuario,nome,funcao',
             'visualizadoPor:id_usuario,nome,funcao',
-            'historicos.usuario:id_usuario,nome,funcao,perfil',
-            'atendimentos.tecnico:id_usuario,nome,funcao,perfil',
         ]);
 
         if ($usuario->perfil === 'usuario' || $request->boolean('meus')) {
@@ -109,6 +107,7 @@ class ChamadoController extends Controller
         $this->aplicarFiltros($query, $request);
 
         $chamados = $query
+            ->orderByRaw("CASE WHEN prioridade = 'URGENTE' THEN 0 ELSE 1 END ASC")
             ->orderBy('data', 'desc')
             ->orderBy('cod_chamado', 'desc')
             ->get();
@@ -125,8 +124,6 @@ class ChamadoController extends Controller
             'responsavelTi:id_usuario,nome,email,funcao,perfil',
             'triadoPor:id_usuario,nome,funcao',
             'visualizadoPor:id_usuario,nome,funcao',
-            'historicos.usuario:id_usuario,nome,funcao,perfil',
-            'atendimentos.tecnico:id_usuario,nome,funcao,perfil',
         ])->findOrFail($id);
 
         if ($usuario->perfil === 'usuario' && (int) $chamado->id_usuario !== (int) $usuario->id_usuario) {
@@ -161,8 +158,6 @@ class ChamadoController extends Controller
                 'responsavelTi:id_usuario,nome,email,funcao,perfil',
                 'triadoPor:id_usuario,nome,funcao',
                 'visualizadoPor:id_usuario,nome,funcao',
-                'historicos.usuario:id_usuario,nome,funcao,perfil',
-                'atendimentos.tecnico:id_usuario,nome,funcao,perfil',
             ]);
         }
 
@@ -170,15 +165,16 @@ class ChamadoController extends Controller
     }
 
     /**
-     * RF02 & RF03: Abrir chamado (e reutilizar histórico anterior criando novo registro independente).
+     * RF02 & RF03: Abrir chamado (exclusivo para professores) e reutilizar histórico próprio.
      */
     public function store(Request $request)
     {
         $usuario = $request->user();
+        $funcaoNormalizada = mb_strtolower(trim((string) $usuario->funcao), 'UTF-8');
 
-        if (!in_array($usuario->perfil, ['usuario', 'coordenador'], true)) {
+        if ($funcaoNormalizada !== 'professor') {
             return response()->json([
-                'erro' => 'Apenas solicitantes e coordenadores podem abrir novos chamados.',
+                'erro' => 'Apenas professores podem abrir novos chamados.',
             ], 403);
         }
 
@@ -188,7 +184,7 @@ class ChamadoController extends Controller
             'categoria' => 'required|string|max:30',
             'dispositivo' => 'required|string|max:100',
             'descricao' => 'required|string|max:150',
-            'prioridade' => 'nullable|in:Muito alta,Alta,Média,Baixa',
+            'prioridade' => 'nullable|in:Regular,URGENTE',
             'chamado_origem_id' => 'nullable|integer|exists:chamados,cod_chamado',
         ], [
             'titulo.required' => 'O título do chamado é obrigatório.',
@@ -225,7 +221,7 @@ class ChamadoController extends Controller
                 'titulo' => trim($dados['titulo']),
                 'descricao' => trim($dados['descricao']),
                 'categoria' => trim($dados['categoria']),
-                'prioridade' => $dados['prioridade'] ?? 'Média',
+                'prioridade' => $dados['prioridade'] ?? 'Regular',
                 'status' => 'emAnalise',
                 'data' => now(),
                 'id_usuario' => $usuario->id_usuario,
@@ -275,8 +271,6 @@ class ChamadoController extends Controller
             'responsavelTi:id_usuario,nome,email,funcao,perfil',
             'triadoPor:id_usuario,nome,funcao',
             'visualizadoPor:id_usuario,nome,funcao',
-            'historicos.usuario:id_usuario,nome,funcao,perfil',
-            'atendimentos.tecnico:id_usuario,nome,funcao,perfil',
         ]);
 
         return response()->json([
@@ -301,7 +295,7 @@ class ChamadoController extends Controller
         $dados = $request->validate([
             'decisao' => 'required|in:aprovado,recusado',
             'observacao' => 'nullable|string|max:500',
-            'prioridade' => 'nullable|in:Muito alta,Alta,Média,Baixa',
+            'prioridade' => 'nullable|in:Regular,URGENTE',
         ]);
 
         $chamado = Chamado::findOrFail($id);
@@ -381,8 +375,6 @@ class ChamadoController extends Controller
             'responsavelTi:id_usuario,nome,email,funcao,perfil',
             'triadoPor:id_usuario,nome,funcao',
             'visualizadoPor:id_usuario,nome,funcao',
-            'historicos.usuario:id_usuario,nome,funcao,perfil',
-            'atendimentos.tecnico:id_usuario,nome,funcao,perfil',
         ]);
 
         return response()->json([
@@ -409,7 +401,7 @@ class ChamadoController extends Controller
         $dados = $request->validate([
             'status' => 'required|in:naoVisualizado,emProgresso,resolvido',
             'comentario' => 'nullable|string|max:500',
-            'prioridade' => 'nullable|in:Muito alta,Alta,Média,Baixa',
+            'prioridade' => 'nullable|in:Regular,URGENTE',
         ]);
 
         $chamado = Chamado::findOrFail($id);
@@ -492,8 +484,6 @@ class ChamadoController extends Controller
             'responsavelTi:id_usuario,nome,email,funcao,perfil',
             'triadoPor:id_usuario,nome,funcao',
             'visualizadoPor:id_usuario,nome,funcao',
-            'historicos.usuario:id_usuario,nome,funcao,perfil',
-            'atendimentos.tecnico:id_usuario,nome,funcao,perfil',
         ]);
 
         return response()->json([
@@ -513,7 +503,7 @@ class ChamadoController extends Controller
         }
 
         $dados = $request->validate([
-            'prioridade' => 'required|in:Muito alta,Alta,Média,Baixa',
+            'prioridade' => 'required|in:Regular,URGENTE',
         ]);
 
         $chamado = Chamado::findOrFail($id);
@@ -547,8 +537,6 @@ class ChamadoController extends Controller
                 'responsavelTi:id_usuario,nome,email,funcao,perfil',
                 'triadoPor:id_usuario,nome,funcao',
                 'visualizadoPor:id_usuario,nome,funcao',
-                'historicos.usuario:id_usuario,nome,funcao,perfil',
-                'atendimentos.tecnico:id_usuario,nome,funcao,perfil',
             ]),
         ]);
     }
@@ -654,8 +642,6 @@ class ChamadoController extends Controller
             'responsavelTi:id_usuario,nome,email,funcao,perfil',
             'triadoPor:id_usuario,nome,funcao',
             'visualizadoPor:id_usuario,nome,funcao',
-            'historicos.usuario:id_usuario,nome,funcao,perfil',
-            'atendimentos.tecnico:id_usuario,nome,funcao,perfil',
         ]);
 
         return response()->json([
@@ -739,108 +725,11 @@ class ChamadoController extends Controller
             'responsavelTi:id_usuario,nome,email,funcao,perfil',
             'triadoPor:id_usuario,nome,funcao',
             'visualizadoPor:id_usuario,nome,funcao',
-            'historicos.usuario:id_usuario,nome,funcao,perfil',
-            'atendimentos.tecnico:id_usuario,nome,funcao,perfil',
         ]);
 
         return response()->json([
             'mensagem' => 'Chamado reaberto e encaminhado novamente à fila da TI.',
             'chamado' => $chamado,
-        ]);
-    }
-
-    /**
-     * C10: Consultar indicadores reais com filtros por status, prioridade, local, dispositivo, responsável e período.
-     */
-    public function indicadores(Request $request)
-    {
-        $usuario = $request->user();
-        $query = $this->baseQueryParaUsuario($request);
-        $this->aplicarFiltros($query, $request);
-
-        $chamados = $query->get();
-        $total = $chamados->count();
-
-        $pct = fn (int $qtd) => $total > 0 ? (int) round(($qtd / $total) * 100) : 0;
-
-        $emAnalise = $chamados->where('status', 'emAnalise')->count();
-        $naoVisualizados = $chamados->where('status', 'naoVisualizado')->count();
-        $emProgresso = $chamados->where('status', 'emProgresso')->count();
-        $urgentes = $chamados->whereIn('prioridade', ['Muito alta', 'Alta'])->count();
-        $resolvidos = $chamados->where('status', 'resolvido')->count();
-
-        $porStatus = $usuario->perfil === 'ti'
-            ? [
-                'naoVisualizado' => $naoVisualizados,
-                'emProgresso' => $emProgresso,
-                'resolvido' => $resolvidos,
-            ]
-            : [
-                'emAnalise' => $emAnalise,
-                'naoVisualizado' => $naoVisualizados,
-                'emProgresso' => $emProgresso,
-                'resolvido' => $resolvidos,
-            ];
-
-        $porPrioridade = [
-            'Muito alta' => $chamados->where('prioridade', 'Muito alta')->count(),
-            'Alta' => $chamados->where('prioridade', 'Alta')->count(),
-            'Média' => $chamados->where('prioridade', 'Média')->count(),
-            'Baixa' => $chamados->where('prioridade', 'Baixa')->count(),
-        ];
-
-        $porLocal = $chamados
-            ->groupBy(fn ($c) => $c->sala_chamado ?: ($c->equipamento?->num_sala ? (string) $c->equipamento->num_sala : 'Não informado'))
-            ->map(fn ($grupo, $sala) => ['sala' => $sala, 'total' => $grupo->count()])
-            ->sortByDesc('total')
-            ->values();
-
-        $porDispositivo = $chamados
-            ->groupBy(fn ($c) => $c->dispositivo ?: ($c->equipamento?->equipamentos_col ?: 'Não informado'))
-            ->map(fn ($grupo, $disp) => ['dispositivo' => $disp, 'total' => $grupo->count()])
-            ->sortByDesc('total')
-            ->values();
-
-        $porResponsavel = $chamados
-            ->groupBy(fn ($c) => $c->responsavelTi?->nome ?? 'Não atribuído')
-            ->map(fn ($grupo, $resp) => ['responsavel' => $resp, 'total' => $grupo->count()])
-            ->sortByDesc('total')
-            ->values();
-
-        $ocorrenciasRecorrentes = $chamados
-            ->groupBy(function ($c) {
-                $sala = $c->sala_chamado ?: ($c->equipamento?->num_sala ?? 'S/N');
-                $disp = $c->dispositivo ?: ($c->equipamento?->equipamentos_col ?? 'Equipamento');
-                return "{$sala}|{$disp}|{$c->categoria}";
-            })
-            ->map(function ($grupo) {
-                $primeiro = $grupo->first();
-                return [
-                    'sala' => $primeiro->sala_chamado ?: ($primeiro->equipamento?->num_sala ? (string) $primeiro->equipamento->num_sala : 'S/N'),
-                    'dispositivo' => $primeiro->dispositivo ?: ($primeiro->equipamento?->equipamentos_col ?? 'Equipamento'),
-                    'categoria' => $primeiro->categoria,
-                    'total' => $grupo->count(),
-                ];
-            })
-            ->filter(fn ($item) => $item['total'] >= 2)
-            ->sortByDesc('total')
-            ->values();
-
-        return response()->json([
-            'total' => $total,
-            'resumo_cards' => [
-                'nao_visualizados' => ['quantidade' => $naoVisualizados, 'porcentagem' => $pct($naoVisualizados)],
-                'em_progresso' => ['quantidade' => $emProgresso, 'porcentagem' => $pct($emProgresso)],
-                'urgentes' => ['quantidade' => $urgentes, 'porcentagem' => $pct($urgentes)],
-                'em_analise' => ['quantidade' => $emAnalise, 'porcentagem' => $pct($emAnalise)],
-                'resolvidos' => ['quantidade' => $resolvidos, 'porcentagem' => $pct($resolvidos)],
-            ],
-            'por_status' => $porStatus,
-            'por_prioridade' => $porPrioridade,
-            'por_local' => $porLocal,
-            'por_dispositivo' => $porDispositivo,
-            'por_responsavel' => $porResponsavel,
-            'ocorrencias_recorrentes' => $ocorrenciasRecorrentes,
         ]);
     }
 }

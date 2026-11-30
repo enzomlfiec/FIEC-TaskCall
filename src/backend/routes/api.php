@@ -26,9 +26,8 @@ Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/me/foto', [AuthController::class, 'atualizarFoto']);
 
-    // Chamados e indicadores
+    // Chamados
     Route::get('/chamados', [ChamadoController::class, 'index']);
-    Route::get('/chamados/indicadores', [ChamadoController::class, 'indicadores']);
     Route::get('/chamados/{id}', [ChamadoController::class, 'show'])->whereNumber('id');
     Route::post('/chamados', [ChamadoController::class, 'store']);
 

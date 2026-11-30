@@ -61,12 +61,12 @@ class AuthController extends Controller
         $iuidUsuario = null;
         $funcao = null;
 
-        // Regra 1: Alunos/estagiários possuem números (RM) antes de @fiec.edu.br
+        // Regra 1: Técnicos possuem números (RM) antes de @fiec.edu.br
         if (preg_match('/(\d+)/', $localPart, $match)) {
             $rmDoEmail = $match[1];
             if ($rmInformado === '' || !ctype_digit($rmInformado)) {
                 throw ValidationException::withMessages([
-                    'rm' => ['O RM é obrigatório para contas de alunos/estagiários e deve conter apenas números.'],
+                    'rm' => ['O RM é obrigatório para contas de técnicos e deve conter apenas números.'],
                 ]);
             }
             if ($rmInformado !== $rmDoEmail && (int) $rmInformado !== (int) $rmDoEmail) {
@@ -84,7 +84,7 @@ class AuthController extends Controller
 
             $possuiRm = true;
             $iuidUsuario = $rmInt;
-            $funcao = 'Aluno/Estagiário';
+            $funcao = 'Técnico';
         } elseif (str_contains($localPart, '.')) {
             // Regra 2: Professores (nome.sobrenome@fiec.edu.br) — RM não obrigatório
             if ($rmInformado !== '') {

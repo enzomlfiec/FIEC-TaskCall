@@ -104,7 +104,6 @@ export const chamadosApi = {
     atualizarPrioridade: (id, dados) => apiRequest(`/chamados/${id}/prioridade`, { method: "PATCH", body: dados }),
     registrarAtendimento: (id, dados) => apiRequest(`/chamados/${id}/atendimentos`, { method: "POST", body: dados }),
     reabrir: (id, dados) => apiRequest(`/chamados/${id}/reabrir`, { method: "POST", body: dados }),
-    indicadores: (filtros = {}) => apiRequest(`/chamados/indicadores${buildQueryString(filtros)}`),
 };
 
 export const notificacoesApi = {

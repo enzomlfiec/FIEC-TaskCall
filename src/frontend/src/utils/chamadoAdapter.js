@@ -49,30 +49,44 @@ export const STATUS_META = {
     },
 };
 
-export const PRIORIDADES_OFICIAIS = ["Muito alta", "Alta", "Média", "Baixa"];
+export const PRIORIDADES_OFICIAIS = ["Regular", "URGENTE"];
 
 export const PRIORIDADE_META = {
-    "Muito alta": {
-        label: "Muito alta",
+    URGENTE: {
+        label: "URGENTE",
         badgeClass: "bg-sec-vermelho/20 text-sec-vermelho border border-sec-vermelho/40",
         urgente: true,
     },
-    Alta: {
-        label: "Alta",
-        badgeClass: "bg-sec-amarelo/20 text-sec-amarelo border border-sec-amarelo/40",
-        urgente: true,
-    },
-    Média: {
-        label: "Média",
-        badgeClass: "bg-sec-azul/15 text-sec-azul border border-sec-azul/30",
-        urgente: false,
-    },
-    Baixa: {
-        label: "Baixa",
+    Regular: {
+        label: "Regular",
         badgeClass: "bg-fundo-razo text-sec border border-borda/30",
         urgente: false,
     },
 };
+
+export function isProfessor(usuario) {
+    return String(usuario?.funcao || "").trim().toLowerCase() === "professor";
+}
+
+export function normalizarPrioridade(prioridade) {
+    return String(prioridade || "").trim().toUpperCase() === "URGENTE" ? "URGENTE" : "Regular";
+}
+
+export function ordenarComUrgentesPrimeiro(lista = [], comparadorSecundario = null) {
+    return [...lista].sort((a, b) => {
+        const prioA = normalizarPrioridade(a?.prioridade) === "URGENTE" ? 0 : 1;
+        const prioB = normalizarPrioridade(b?.prioridade) === "URGENTE" ? 0 : 1;
+        if (prioA !== prioB) {
+            return prioA - prioB;
+        }
+        if (typeof comparadorSecundario === "function") {
+            return comparadorSecundario(a, b);
+        }
+        const diffData = (b?.dataTimestamp || 0) - (a?.dataTimestamp || 0);
+        if (diffData !== 0) return diffData;
+        return Number(b?.id || 0) - Number(a?.id || 0);
+    });
+}
 
 export const TRIAGEM_LABELS = {
     pendente: "Aguardando triagem",
@@ -149,7 +163,7 @@ export function adaptarChamadoApi(raw, favoritosSet = new Set()) {
         : equipamento?.equipamentos_col || "-";
 
     const status = STATUS_META[raw.status] ? raw.status : "emAnalise";
-    const prioridade = raw.prioridade || "Média";
+    const prioridade = normalizarPrioridade(raw.prioridade);
     const dataRaw = raw.data || raw.created_at;
     const dt = dataRaw ? new Date(dataRaw) : null;
 
@@ -178,8 +192,6 @@ export function adaptarChamadoApi(raw, favoritosSet = new Set()) {
         dataTimestamp: dt && !Number.isNaN(dt.getTime()) ? dt.getTime() : 0,
         data: formatarDataTaskCall(dataRaw),
         salvo: favoritosSet.has(Number(id)),
-        historicos: Array.isArray(raw.historicos) ? raw.historicos : [],
-        atendimentos: Array.isArray(raw.atendimentos) ? raw.atendimentos : [],
     };
 }
 

@@ -12,7 +12,9 @@ import {
     PRIORIDADE_META,
     adaptarChamadoApi,
     alternarFavoritoUsuario,
+    isProfessor,
     lerFavoritosUsuario,
+    ordenarComUrgentesPrimeiro,
 } from "../utils/chamadoAdapter";
 
 const camposDeBusca = [
@@ -45,7 +47,7 @@ const Inbox = ({ collapsed, setCollapsed }) => {
         direcao: "desc",
     });
 
-    const podeAbrirChamado = usuario?.perfil === "usuario" || usuario?.perfil === "coordenador";
+    const podeAbrirChamado = isProfessor(usuario);
 
     const carregarChamados = React.useCallback(async () => {
         setCarregando(true);
@@ -193,7 +195,7 @@ const Inbox = ({ collapsed, setCollapsed }) => {
         return true;
     });
 
-    const chamadosOrdenados = [...chamadosFiltrados].sort((a, b) => {
+    const chamadosOrdenados = ordenarComUrgentesPrimeiro(chamadosFiltrados, (a, b) => {
         const valorA =
             ordenacao.campo === "data" ? a.dataTimestamp : a[ordenacao.campo];
         const valorB =

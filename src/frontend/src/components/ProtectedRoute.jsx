@@ -2,7 +2,7 @@ import React from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-function ProtectedRoute({ children, requireAdminTi = false }) {
+function ProtectedRoute({ children, requireAdminTi = false, requireProfessor = false }) {
     const { autenticado, carregando, usuario } = useAuth();
 
     if (carregando) {
@@ -19,6 +19,10 @@ function ProtectedRoute({ children, requireAdminTi = false }) {
 
     if (requireAdminTi && (usuario?.perfil !== "ti" || !usuario?.is_admin_ti)) {
         return <Navigate to="/tela-principal" replace />;
+    }
+
+    if (requireProfessor && String(usuario?.funcao || "").trim().toLowerCase() !== "professor") {
+        return <Navigate to="/inbox" replace />;
     }
 
     return children;

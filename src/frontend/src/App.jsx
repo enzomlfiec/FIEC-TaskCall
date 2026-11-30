@@ -113,7 +113,7 @@ function App() {
         <Route
           path="/inbox/criacaochamado"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute requireProfessor>
               <CriacaoChamado collapsed={collapsed} setCollapsed={setCollapsed} />
             </ProtectedRoute>
           }

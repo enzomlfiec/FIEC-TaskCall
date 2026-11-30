@@ -1,10 +1,16 @@
 import { ArrowLeft, History } from "lucide-react";
 import React from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { alertaAviso, alertaCarregando, alertaErro, alertaSucesso } from "../../../utils/alertaSite";
 import { chamadosApi } from "../../../services/api";
 import { useAuth } from "../../../context/AuthContext";
-import { PRIORIDADES_OFICIAIS, adaptarChamadoApi } from "../../../utils/chamadoAdapter";
+import {
+    PRIORIDADES_OFICIAIS,
+    adaptarChamadoApi,
+    isProfessor,
+    normalizarPrioridade,
+    ordenarComUrgentesPrimeiro,
+} from "../../../utils/chamadoAdapter";
 
 function CriacaoChamado() {
     const { usuario } = useAuth();
@@ -17,7 +23,7 @@ function CriacaoChamado() {
     const [campoDescricao, setDescricao] = React.useState("");
     const [campoCategoria, setCategoria] = React.useState("");
     const [campoDispositivo, setDispositivo] = React.useState("");
-    const [campoPrioridade, setPrioridade] = React.useState("Média");
+    const [campoPrioridade, setPrioridade] = React.useState("Regular");
     const [chamadoOrigemId, setChamadoOrigemId] = React.useState(null);
 
     const [anteriores, setAnteriores] = React.useState([]);
@@ -32,20 +38,23 @@ function CriacaoChamado() {
         setCategoria(chamado.categoria || "");
         setDispositivo(chamado.dispositivo && chamado.dispositivo !== "-" ? chamado.dispositivo : "");
         setDescricao(chamado.descricao || "");
-        setPrioridade(chamado.prioridade || "Média");
+        setPrioridade(normalizarPrioridade(chamado.prioridade));
         setChamadoOrigemId(chamado.id);
         setMostrarHistorico(false);
     }, []);
 
     React.useEffect(() => {
+        if (!isProfessor(usuario)) return;
         let ativo = true;
         chamadosApi
             .listar({ meus: 1 })
             .then((lista) => {
                 if (!ativo || !Array.isArray(lista)) return;
-                const adaptados = lista
-                    .map((item) => adaptarChamadoApi(item))
-                    .filter((item) => Number(item.id_usuario) === Number(usuario?.id_usuario));
+                const adaptados = ordenarComUrgentesPrimeiro(
+                    lista
+                        .map((item) => adaptarChamadoApi(item))
+                        .filter((item) => Number(item.id_usuario) === Number(usuario?.id_usuario))
+                );
                 setAnteriores(adaptados);
 
                 if (reutilizarParam) {
@@ -61,16 +70,29 @@ function CriacaoChamado() {
         return () => {
             ativo = false;
         };
-    }, [reutilizarParam, preencherComChamado, usuario?.id_usuario]);
+    }, [reutilizarParam, preencherComChamado, usuario]);
+
+    React.useEffect(() => {
+        if (campoSala !== "") {
+            const numero = parseInt(campoSala, 10);
+            setNumeroSala(!isNaN(numero) && numero > 0);
+        } else {
+            setNumeroSala(false);
+        }
+    }, [campoSala]);
+
+    if (usuario && !isProfessor(usuario)) {
+        return <Navigate to="/inbox" replace />;
+    }
 
     async function handleSubmit(e) {
         e.preventDefault();
         if (enviando) return;
 
-        if (usuario?.perfil === "ti") {
+        if (!isProfessor(usuario)) {
             await alertaAviso({
                 title: "Ação não permitida",
-                text: "Contas do setor de TI atendem chamados; apenas solicitantes e coordenação abrem novos chamados.",
+                text: "Apenas professores podem abrir novos chamados.",
             });
             return;
         }
@@ -117,15 +139,6 @@ function CriacaoChamado() {
             setEnviando(false);
         }
     }
-
-    React.useEffect(() => {
-        if (campoSala !== "") {
-            const numero = parseInt(campoSala, 10);
-            setNumeroSala(!isNaN(numero) && numero > 0);
-        } else {
-            setNumeroSala(false);
-        }
-    }, [campoSala]);
 
     return (
         <main className="flex min-h-screen w-full items-center justify-center bg-login bg-cover bg-center px-3 sm:px-4 py-6 sm:py-8 text-pri">

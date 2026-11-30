@@ -56,7 +56,7 @@ function Registro({ isClaro = false }) {
     if (infoEmail.exigeRm && campoRM.trim() !== infoEmail.rmEsperado) {
       await alertaAviso({
         title: "RM divergente",
-        text: `Para e-mails de alunos/estagiários, o Nº de Identificação (RM) deve corresponder ao número presente no e-mail (${infoEmail.rmEsperado}).`,
+        text: `Para e-mails de técnicos, o Nº de Identificação (RM) deve corresponder ao número presente no e-mail (${infoEmail.rmEsperado}).`,
       });
       return;
     }
