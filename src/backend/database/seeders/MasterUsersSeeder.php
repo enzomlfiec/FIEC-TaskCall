@@ -10,7 +10,7 @@ class MasterUsersSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Conta inicial da Coordenadora Ana Picolini (idempotente, sem sobrescrever senha existente)
+        // 1. Conta inicial da Coordenadora Ana Picolomini (idempotente, sem sobrescrever senha existente)
         $ana = Usuario::where('email', 'ana.picolomini@fiec.edu.br')->first();
 
         if (!$ana) {
@@ -20,7 +20,7 @@ class MasterUsersSeeder extends Seeder
             }
 
             $ana = Usuario::create([
-                'nome' => 'Ana Picolini',
+                'nome' => 'Ana Picolomini',
                 'iuid_usuario' => $iuidInterno,
                 'email' => 'ana.picolomini@fiec.edu.br',
                 'senha' => Hash::make('admin1234'),
@@ -33,7 +33,7 @@ class MasterUsersSeeder extends Seeder
             ]);
         } else {
             $ana->update([
-                'nome' => 'Ana Picolini',
+                'nome' => 'Ana Picolomini',
                 'funcao' => 'Coordenadora',
                 'perfil' => 'coordenador',
                 'possui_rm' => false,

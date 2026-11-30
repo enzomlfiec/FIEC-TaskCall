@@ -78,7 +78,7 @@ return new class extends Migration
             }
         }
 
-        // Criar conta inicial da Coordenadora Ana Picolini de forma idempotente
+        // Criar conta inicial da Coordenadora Ana Picolomini de forma idempotente
         $ana = DB::table('usuarios')
             ->where('email', 'ana.picolomini@fiec.edu.br')
             ->first();
@@ -90,7 +90,7 @@ return new class extends Migration
             }
 
             $anaId = DB::table('usuarios')->insertGetId([
-                'nome' => 'Ana Picolini',
+                'nome' => 'Ana Picolomini',
                 'iuid_usuario' => $iuidInterno,
                 'email' => 'ana.picolomini@fiec.edu.br',
                 'senha' => Hash::make('admin1234'),
@@ -108,7 +108,7 @@ return new class extends Migration
             DB::table('usuarios')
                 ->where('id_usuario', $anaId)
                 ->update([
-                    'nome' => 'Ana Picolini',
+                    'nome' => 'Ana Picolomini',
                     'funcao' => 'Coordenadora',
                     'perfil' => 'coordenador',
                     'possui_rm' => false,
@@ -118,7 +118,7 @@ return new class extends Migration
                 ]);
         }
 
-        // Vincular cod_responsavel de todos os usuários ao id_usuario de Ana Picolini
+        // Vincular cod_responsavel de todos os usuários ao id_usuario de Ana Picolomini
         DB::table('usuarios')->update(['cod_responsavel' => $anaId]);
     }
 
