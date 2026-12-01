@@ -5,7 +5,6 @@ import React from "react";
 import { ChevronDown, Inbox as InboxIcon, Minus, Plus, SlidersHorizontal, Trash2, X } from "lucide-react";
 import ChamadoBullet from "../components/Chamado/Inbox/ChamadoBullet";
 import { Link } from "react-router-dom";
-import { alertaAviso } from "../utils/alertaSite";
 import { chamadosApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -149,18 +148,6 @@ const Inbox = ({ collapsed, setCollapsed }) => {
             if (!existe) return [adaptado, ...listaAtual];
             return listaAtual.map((c) => (Number(c.id) === Number(adaptado.id) ? adaptado : c));
         });
-    }
-
-    async function acaoSelecaoEmLote() {
-        const qtd = checkedInboxes.length;
-        if (qtd === 0) return;
-
-        await alertaAviso({
-            title: "Exclusão física desabilitada",
-            text: "Conforme as regras institucionais do TaskCall, chamados não podem ser excluídos definitivamente do histórico. Para solicitações improcedentes, a coordenação pode registrar a recusa individual na triagem do chamado.",
-            confirmButtonText: "Entendi",
-        });
-        setCheckedInboxes([]);
     }
 
     const chamadosFiltrados = chamados.filter((chamado) => {
@@ -450,8 +437,9 @@ const Inbox = ({ collapsed, setCollapsed }) => {
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={acaoSelecaoEmLote}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent text-white text-xs sm:text-sm font-semibold cursor-pointer hover:brightness-110"
+                                        disabled
+                                        title="Exclusão física desabilitada"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent text-white text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <Trash2 size={14} />
                                         Excluir
