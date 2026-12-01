@@ -23,31 +23,29 @@ class Usuario extends Authenticatable
         'iuid_usuario',
         'nome',
         'email',
-        'foto_perfil',
         'senha',
         'cod_responsavel',
         'funcao',
         'perfil',
         'possui_rm',
-        'is_admin_ti',
         'ativo',
         'ultimo_acesso_em',
     ];
 
     protected $hidden = [
         'senha',
+        'iuid_usuario',
+        'cod_responsavel',
     ];
 
     protected $casts = [
         'possui_rm' => 'boolean',
-        'is_admin_ti' => 'boolean',
         'ativo' => 'boolean',
         'ultimo_acesso_em' => 'datetime',
     ];
 
     protected $appends = [
         'rm',
-        'foto_perfil_url',
     ];
 
     public function getAuthPasswordName(): string
@@ -60,40 +58,25 @@ class Usuario extends Authenticatable
      */
     public function getRmAttribute(): ?string
     {
-        if (!$this->possui_rm) {
+        if (!$this->possui_rm || $this->iuid_usuario === null) {
             return null;
         }
 
-        return $this->iuid_usuario !== null ? (string) $this->iuid_usuario : null;
-    }
-
-    public function getFotoPerfilUrlAttribute(): ?string
-    {
-        if (empty($this->foto_perfil)) {
-            return null;
+        $localPart = explode('@', (string) ($this->email ?? ''))[0] ?? '';
+        if (preg_match('/(\d+)/', $localPart, $match) && (int) $match[1] === (int) $this->iuid_usuario) {
+            return $match[1];
         }
 
-        return url('/api/fotos-perfil/' . basename($this->foto_perfil));
+        return str_pad((string) $this->iuid_usuario, 5, '0', STR_PAD_LEFT);
     }
 
     public function isEquipeTi(): bool
     {
-        if ($this->perfil === 'ti') {
-            return true;
-        }
-
-        $funcaoNormalizada = mb_strtolower(trim((string) $this->funcao), 'UTF-8');
-
-        return in_array($funcaoNormalizada, ['técnico', 'tecnico'], true);
+        return $this->perfil === 'ti';
     }
 
     public function chamados(): HasMany
     {
         return $this->hasMany(Chamado::class, 'id_usuario', 'id_usuario');
-    }
-
-    public function notificacoes(): HasMany
-    {
-        return $this->hasMany(Notificacao::class, 'id_usuario_destino', 'id_usuario');
     }
 }

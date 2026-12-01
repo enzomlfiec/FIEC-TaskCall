@@ -20,9 +20,6 @@ return new class extends Migration
             if (!Schema::hasColumn('usuarios', 'possui_rm')) {
                 $table->boolean('possui_rm')->default(true);
             }
-            if (!Schema::hasColumn('usuarios', 'is_admin_ti')) {
-                $table->boolean('is_admin_ti')->default(false);
-            }
             if (!Schema::hasColumn('usuarios', 'ativo')) {
                 $table->boolean('ativo')->default(true);
             }
@@ -98,7 +95,6 @@ return new class extends Migration
                 'funcao' => 'Coordenadora',
                 'perfil' => 'coordenador',
                 'possui_rm' => false,
-                'is_admin_ti' => false,
                 'ativo' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -112,7 +108,6 @@ return new class extends Migration
                     'funcao' => 'Coordenadora',
                     'perfil' => 'coordenador',
                     'possui_rm' => false,
-                    'is_admin_ti' => false,
                     'ativo' => true,
                     'updated_at' => now(),
                 ]);
@@ -125,7 +120,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('usuarios', function (Blueprint $table) {
-            foreach (['ultimo_acesso_em', 'ativo', 'is_admin_ti', 'possui_rm'] as $col) {
+            foreach (['ultimo_acesso_em', 'ativo', 'possui_rm'] as $col) {
                 if (Schema::hasColumn('usuarios', $col)) {
                     $table->dropColumn($col);
                 }

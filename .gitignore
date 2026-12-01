@@ -11,7 +11,10 @@ src/backend/storage/backups/
 src/backend/storage/logs/*
 !src/backend/storage/logs/.gitignore
 src/backend/storage/framework/cache/data/*
+!src/backend/storage/framework/cache/data/.gitignore
 src/backend/storage/framework/sessions/*
+!src/backend/storage/framework/sessions/.gitignore
 src/backend/storage/framework/views/*
+!src/backend/storage/framework/views/.gitignore
 src/backend/storage/app/public/perfis/*
 .phpunit.cache/

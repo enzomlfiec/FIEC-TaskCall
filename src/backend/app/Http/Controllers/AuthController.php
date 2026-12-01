@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
 use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -31,27 +32,12 @@ class AuthController extends Controller
     }
 
     /**
-     * Cadastro público institucional (@fiec.edu.br) — sempre perfil "usuario".
+     * Cadastro público institucional (@fiec.edu.br).
+     * E-mails com números identificam alunos/funcionários da equipe de TI (perfil "ti").
      */
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $dados = $request->validate([
-            'nome' => 'required|string|min:2|max:100',
-            'email' => [
-                'required',
-                'email',
-                'max:100',
-                'unique:usuarios,email',
-                'regex:/@fiec\.edu\.br$/i',
-            ],
-            'senha' => 'required|string|min:8',
-            'rm' => 'nullable|string|max:20',
-            'iuid_usuario' => 'nullable|integer',
-        ], [
-            'email.regex' => 'Utilize um e-mail institucional do domínio @fiec.edu.br.',
-            'email.unique' => 'Este e-mail já está cadastrado.',
-            'senha.min' => 'A senha deve possuir no mínimo 8 caracteres.',
-        ]);
+        $dados = $request->validated();
 
         $email = mb_strtolower(trim($dados['email']), 'UTF-8');
         $localPart = explode('@', $email)[0] ?? '';
@@ -60,8 +46,9 @@ class AuthController extends Controller
         $possuiRm = false;
         $iuidUsuario = null;
         $funcao = null;
+        $perfil = 'usuario';
 
-        // Regra 1: Técnicos possuem números (RM) antes de @fiec.edu.br
+        // Regra 1: Alunos/Técnicos de TI possuem números (RM) antes de @fiec.edu.br
         if (preg_match('/(\d+)/', $localPart, $match)) {
             $rmDoEmail = $match[1];
             if ($rmInformado === '' || !ctype_digit($rmInformado)) {
@@ -85,6 +72,7 @@ class AuthController extends Controller
             $possuiRm = true;
             $iuidUsuario = $rmInt;
             $funcao = 'Técnico';
+            $perfil = 'ti';
         } elseif (str_contains($localPart, '.')) {
             // Regra 2: Professores (nome.sobrenome@fiec.edu.br) — RM não obrigatório
             if ($rmInformado !== '') {
@@ -138,9 +126,8 @@ class AuthController extends Controller
             'senha' => Hash::make($dados['senha']),
             'cod_responsavel' => self::resolverResponsavelId(),
             'funcao' => $funcao,
-            'perfil' => 'usuario',
+            'perfil' => $perfil,
             'possui_rm' => $possuiRm,
-            'is_admin_ti' => false,
             'ativo' => true,
         ]);
 
@@ -153,13 +140,9 @@ class AuthController extends Controller
     /**
      * Login por E-mail institucional ou RM (somente para quem possui RM real).
      */
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $dados = $request->validate([
-            'login' => 'nullable|string|max:100',
-            'email' => 'nullable|string|max:100',
-            'senha' => 'required|string',
-        ]);
+        $dados = $request->validated();
 
         $identificador = trim((string) ($dados['login'] ?? $dados['email'] ?? ''));
 
@@ -219,51 +202,5 @@ class AuthController extends Controller
     public function me(Request $request)
     {
         return response()->json($request->user());
-    }
-
-    public function atualizarFoto(Request $request)
-    {
-        $request->validate([
-            'foto' => 'required|file|image|mimes:jpeg,jpg,png,webp,gif|max:4096',
-        ], [
-            'foto.required' => 'Selecione uma imagem para enviar.',
-            'foto.image' => 'O arquivo selecionado deve ser uma imagem válida.',
-            'foto.mimes' => 'Formatos aceitos: JPG, PNG, WEBP ou GIF.',
-            'foto.max' => 'A imagem deve ter no máximo 4 MB.',
-        ]);
-
-        $usuario = $request->user();
-        $arquivo = $request->file('foto');
-        $ext = strtolower($arquivo->getClientOriginalExtension() ?: $arquivo->extension() ?: 'png');
-        $nomeArquivo = 'usuario_' . $usuario->id_usuario . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-
-        $arquivo->storeAs('perfis', $nomeArquivo, 'public');
-
-        if (!empty($usuario->foto_perfil)) {
-            Storage::disk('public')->delete('perfis/' . basename($usuario->foto_perfil));
-        }
-
-        $usuario->update([
-            'foto_perfil' => $nomeArquivo,
-        ]);
-
-        return response()->json([
-            'mensagem' => 'Foto de perfil atualizada com sucesso.',
-            'usuario' => $usuario->fresh(),
-        ]);
-    }
-
-    public function exibirFoto(string $arquivo)
-    {
-        $seguro = basename($arquivo);
-        $caminho = Storage::disk('public')->path('perfis/' . $seguro);
-
-        if (!is_file($caminho)) {
-            abort(404);
-        }
-
-        return response()->file($caminho, [
-            'Cache-Control' => 'public, max-age=86400',
-        ]);
     }
 }

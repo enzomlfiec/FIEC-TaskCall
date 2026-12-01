@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Chamado extends Model
 {
@@ -87,19 +86,5 @@ class Chamado extends Model
     public function visualizadoPor(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'visualizado_por', 'id_usuario');
-    }
-
-    public function historicos(): HasMany
-    {
-        return $this->hasMany(ChamadoHistorico::class, 'cod_chamado', 'cod_chamado')
-            ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc');
-    }
-
-    public function atendimentos(): HasMany
-    {
-        return $this->hasMany(ChamadoAtendimento::class, 'cod_chamado', 'cod_chamado')
-            ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc');
     }
 }
