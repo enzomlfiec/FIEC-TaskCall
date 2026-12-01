@@ -150,11 +150,11 @@ O comando `php artisan migrate:fresh --seed` popula o banco com contas instituci
 | Solicitante | Gustavo Dias | `gustavo.dias@fiec.edu.br` | `prof1234` |
 | Solicitante | Tathiana Kokumia | `tathiana.kokumia@fiec.edu.br` | `prof1234` |
 | Solicitante | Adileine Carla Ferraz | `adileine.ferraz@fiec.edu.br` | `prof1234` |
-| Equipe de TI | Ana Claudia Pereira | `12345` ou `12345@fiec.edu.br` | `ti123456` |
-| Equipe de TI | Enzo Meneghin Lustosa | `00401` ou `00401@fiec.edu.br` | `ti123456` |
-| Equipe de TI | Kauan Akihiro | `00000` ou `00000@fiec.edu.br` | `ti123456` |
-| Equipe de TI | Lucas Evangelista Dourado | `10203` ou `10203@fiec.edu.br` | `ti123456` |
-| Equipe de TI | Natan da Silva Goldoni | `54321` ou `54321@fiec.edu.br` | `ti123456` |
+| Equipe de TI | Ana Claudia Pereira | `12345` ou `ana12345@fiec.edu.br` | `ti123456` |
+| Equipe de TI | Enzo Meneghin Lustosa | `00401` ou `enzo00401@fiec.edu.br` | `ti123456` |
+| Equipe de TI | Kauan Akihiro | `00000` ou `kauan00000@fiec.edu.br` | `ti123456` |
+| Equipe de TI | Lucas Evangelista Dourado | `10203` ou `lucas10203@fiec.edu.br` | `ti123456` |
+| Equipe de TI | Natan da Silva Goldoni | `54321` ou `natan54321@fiec.edu.br` | `ti123456` |
 
 ---
 

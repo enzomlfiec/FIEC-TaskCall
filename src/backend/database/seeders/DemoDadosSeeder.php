@@ -49,11 +49,11 @@ class DemoDadosSeeder extends Seeder
 
         // 2. Equipe de TI — 5 alunos responsáveis pelo sistema (RM real preservado no e-mail)
         $tisDados = [
-            ['nome' => 'Ana Claudia Pereira', 'email' => '12345@fiec.edu.br', 'iuid' => 12345],
-            ['nome' => 'Enzo Meneghin Lustosa', 'email' => '00401@fiec.edu.br', 'iuid' => 401],
-            ['nome' => 'Kauan Akihiro', 'email' => '00000@fiec.edu.br', 'iuid' => 0],
-            ['nome' => 'Lucas Evangelista Dourado', 'email' => '10203@fiec.edu.br', 'iuid' => 10203],
-            ['nome' => 'Natan da Silva Goldoni', 'email' => '54321@fiec.edu.br', 'iuid' => 54321],
+            ['nome' => 'Ana Claudia Pereira', 'email' => 'ana12345@fiec.edu.br', 'iuid' => 12345],
+            ['nome' => 'Enzo Meneghin Lustosa', 'email' => 'enzo00401@fiec.edu.br', 'iuid' => 401],
+            ['nome' => 'Kauan Akihiro', 'email' => 'kauan00000@fiec.edu.br', 'iuid' => 0],
+            ['nome' => 'Lucas Evangelista Dourado', 'email' => 'lucas10203@fiec.edu.br', 'iuid' => 10203],
+            ['nome' => 'Natan da Silva Goldoni', 'email' => 'natan54321@fiec.edu.br', 'iuid' => 54321],
         ];
 
         $tecnicos = [];
