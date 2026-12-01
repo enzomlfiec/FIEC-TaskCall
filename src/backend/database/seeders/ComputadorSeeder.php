@@ -13,11 +13,13 @@ class ComputadorSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('computador')->insert([
+        $computadores = [
             ['num_computador' => 1001, 'status' => 'Ativo'],
             ['num_computador' => 1002, 'status' => 'Ativo'],
             ['num_computador' => 1003, 'status' => 'Em Manutenção'],
             ['num_computador' => 1004, 'status' => 'Inativo'],
-        ]);
+        ];
+
+        DB::table('computador')->upsert($computadores, ['num_computador'], ['status']);
     }
 }
