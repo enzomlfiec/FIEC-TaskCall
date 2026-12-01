@@ -7,9 +7,9 @@ import { useAuth } from "../../../context/AuthContext";
 import {
     PRIORIDADES_OFICIAIS,
     adaptarChamadoApi,
-    isProfessor,
     normalizarPrioridade,
     ordenarComUrgentesPrimeiro,
+    podeCriarChamado,
 } from "../../../utils/chamadoAdapter";
 
 function CriacaoChamado() {
@@ -44,7 +44,7 @@ function CriacaoChamado() {
     }, []);
 
     React.useEffect(() => {
-        if (!isProfessor(usuario)) return;
+        if (!podeCriarChamado(usuario)) return;
         let ativo = true;
         chamadosApi
             .listar({ meus: 1 })
@@ -81,7 +81,7 @@ function CriacaoChamado() {
         }
     }, [campoSala]);
 
-    if (usuario && !isProfessor(usuario)) {
+    if (usuario && !podeCriarChamado(usuario)) {
         return <Navigate to="/inbox" replace />;
     }
 
@@ -89,10 +89,10 @@ function CriacaoChamado() {
         e.preventDefault();
         if (enviando) return;
 
-        if (!isProfessor(usuario)) {
+        if (!podeCriarChamado(usuario)) {
             await alertaAviso({
                 title: "Ação não permitida",
-                text: "Apenas professores podem abrir novos chamados.",
+                text: "Apenas solicitantes e a coordenação podem abrir novos chamados.",
             });
             return;
         }
@@ -210,7 +210,7 @@ function CriacaoChamado() {
                 <form className="flex w-full flex-col gap-5" onSubmit={handleSubmit}>
                     <div className="flex w-full flex-col gap-2">
                         <label htmlFor="Titulo" className="font-bold text-pri">
-                            Titulo
+                            Título
                             <span className="ml-1 text-accent">*</span>
                         </label>
 
@@ -221,7 +221,7 @@ function CriacaoChamado() {
                             maxLength={100}
                             value={campoTitulo}
                             onChange={(e) => setTitulo(e.target.value)}
-                            placeholder="Insira seu Titulo"
+                            placeholder="Insira o título do chamado"
                             className="w-full rounded-md border border-borda bg-fundo-razo p-3 text-pri placeholder:text-sec/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         />
                     </div>

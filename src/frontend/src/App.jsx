@@ -7,7 +7,6 @@ import PageNotFound from "./pages/PageNotFound";
 import React from "react";
 import Configuracoes from "./pages/Configuracoes";
 import InfoUsuario from "./components/Usuario/InfoUsuario";
-import GerenciarUsuarios from "./pages/GerenciarUsuarios";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { Routes, Route } from "react-router-dom";
 import CriacaoChamado from "./components/Chamado/Inbox/CriacaoChamado";
@@ -113,7 +112,7 @@ function App() {
         <Route
           path="/inbox/criacaochamado"
           element={
-            <ProtectedRoute requireProfessor>
+            <ProtectedRoute requireCriacaoChamado>
               <CriacaoChamado collapsed={collapsed} setCollapsed={setCollapsed} />
             </ProtectedRoute>
           }
@@ -142,15 +141,6 @@ function App() {
           element={
             <ProtectedRoute>
               <InfoUsuario collapsed={collapsed} setCollapsed={setCollapsed} />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/usuarios"
-          element={
-            <ProtectedRoute requireAdminTi>
-              <GerenciarUsuarios collapsed={collapsed} setCollapsed={setCollapsed} />
             </ProtectedRoute>
           }
         />

@@ -12,9 +12,9 @@ import {
     PRIORIDADE_META,
     adaptarChamadoApi,
     alternarFavoritoUsuario,
-    isProfessor,
     lerFavoritosUsuario,
     ordenarComUrgentesPrimeiro,
+    podeCriarChamado,
 } from "../utils/chamadoAdapter";
 
 const camposDeBusca = [
@@ -47,14 +47,17 @@ const Inbox = ({ collapsed, setCollapsed }) => {
         direcao: "desc",
     });
 
-    const podeAbrirChamado = isProfessor(usuario);
+    const podeAbrirChamado = podeCriarChamado(usuario);
+    const deveBuscarRecusados =
+        usuario?.perfil === "coordenador" &&
+        (incluirRecusados || filtrosSelecionados.includes("recusado"));
 
     const carregarChamados = React.useCallback(async () => {
         setCarregando(true);
         setErroCarga("");
         try {
             const lista = await chamadosApi.listar(
-                incluirRecusados ? { incluir_recusados: 1 } : {}
+                deveBuscarRecusados ? { incluir_recusados: 1 } : {}
             );
             const favSet = new Set(lerFavoritosUsuario(usuario?.id_usuario));
             const adaptados = Array.isArray(lista)
@@ -66,7 +69,7 @@ const Inbox = ({ collapsed, setCollapsed }) => {
         } finally {
             setCarregando(false);
         }
-    }, [incluirRecusados, usuario?.id_usuario]);
+    }, [deveBuscarRecusados, usuario?.id_usuario]);
 
     React.useEffect(() => {
         carregarChamados();
@@ -137,7 +140,7 @@ const Inbox = ({ collapsed, setCollapsed }) => {
         setChamados((listaAtual) => {
             if (
                 usuario?.perfil === "coordenador" &&
-                !incluirRecusados &&
+                !deveBuscarRecusados &&
                 (adaptado.triagem_status === "recusado" || adaptado.status === "recusado")
             ) {
                 return listaAtual.filter((c) => Number(c.id) !== Number(adaptado.id));
@@ -237,8 +240,8 @@ const Inbox = ({ collapsed, setCollapsed }) => {
                             className="hidden lg:block w-full px-5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         >
                             <div className="flex w-full justify-center items-center">
-                                <span className="flex items-center justify-center w-full h-13 bg-accent px-6 rounded-xl shadow-[0px_5px_0px_0px_#740510] transition-transform duration-150 cursor-pointer hover:scale-[1.02] active:scale-[0.98] text-white text-xl font-bold">
-                                    Escrever
+                                <span className="flex items-center justify-center w-full min-h-13 py-2 bg-accent px-4 rounded-xl shadow-[0px_5px_0px_0px_#740510] transition-transform duration-150 cursor-pointer hover:scale-[1.02] active:scale-[0.98] text-white text-base xl:text-lg text-center font-bold">
+                                    Escrever um chamado
                                 </span>
                             </div>
                         </Link>
@@ -398,9 +401,9 @@ const Inbox = ({ collapsed, setCollapsed }) => {
                             {podeAbrirChamado && (
                                 <Link
                                     to="/inbox/criacaochamado"
-                                    className="flex-1 min-w-36 flex items-center justify-center h-11 bg-accent px-5 rounded-xl shadow-[0px_4px_0px_0px_#740510] text-white text-base font-bold transition-transform duration-150 hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                    className="flex-1 min-w-44 flex items-center justify-center h-11 bg-accent px-4 rounded-xl shadow-[0px_4px_0px_0px_#740510] text-white text-sm sm:text-base font-bold transition-transform duration-150 hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 >
-                                    Escrever
+                                    Escrever um chamado
                                 </Link>
                             )}
 
@@ -504,19 +507,30 @@ const Inbox = ({ collapsed, setCollapsed }) => {
                             className="scroll flex min-h-0 flex-1 flex-col gap-2.5 lg:overflow-y-auto pb-4"
                         >
                             {carregando ? (
-                                <p className="py-10 text-center text-sec">Carregando chamados...</p>
+                                <div className="flex flex-col gap-2.5" aria-label="Carregando chamados">
+                                    {[0, 1, 2, 3].map((i) => (
+                                        <div key={i} className="h-12 w-full rounded-2xl bg-fundo-razo/70 animate-pulse" />
+                                    ))}
+                                </div>
                             ) : erroCarga ? (
                                 <p className="py-10 text-center text-sec-vermelho">{erroCarga}</p>
                             ) : chamadosOrdenados.length === 0 ? (
-                                <p className="py-10 text-center text-sec">
-                                    Nenhum chamado encontrado para os filtros selecionados.
-                                </p>
+                                <div className="flex flex-col items-center justify-center gap-4 py-10">
+                                    <p className="text-center text-sec">
+                                        Nenhum chamado encontrado...
+                                    </p>
+                                    <div
+                                        role="img"
+                                        aria-label="Nenhum chamado encontrado"
+                                        className="w-36 sm:w-44 aspect-[484/645] bg-sec/50 select-none [mask-image:url('/assets/sem-chamados.svg')] [mask-repeat:no-repeat] [mask-position:center] [mask-size:contain]"
+                                    />
+                                </div>
                             ) : (
                                 chamadosOrdenados.map((item) => (
                                     <ChamadoBullet
                                         key={item.id}
                                         index={item.id}
-                                        mockInfo={item}
+                                        chamado={item}
                                         checkedInboxes={checkedInboxes}
                                         setCheckedInboxes={setCheckedInboxes}
                                         onToggleFavorito={handleToggleFavorito}

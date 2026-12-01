@@ -5,18 +5,21 @@ const AuthContext = React.createContext(null);
 
 export function AuthProvider({ children }) {
     const [usuario, setUsuario] = React.useState(null);
-    const [token, setToken] = React.useState(null);
-    const [carregando] = React.useState(false);
+    const [token, setToken] = React.useState(() => getAuthToken());
+    const [carregando, setCarregando] = React.useState(() => Boolean(getAuthToken()));
 
     const carregarSessao = React.useCallback(async () => {
-        if (!getAuthToken()) {
+        const tokenAtual = getAuthToken();
+        if (!tokenAtual) {
             setUsuario(null);
             setToken(null);
+            setCarregando(false);
             return null;
         }
 
         try {
             const dados = await authApi.me();
+            setToken(tokenAtual);
             setUsuario(dados);
             return dados;
         } catch {
@@ -24,8 +27,14 @@ export function AuthProvider({ children }) {
             setToken(null);
             setUsuario(null);
             return null;
+        } finally {
+            setCarregando(false);
         }
     }, []);
+
+    React.useEffect(() => {
+        carregarSessao();
+    }, [carregarSessao]);
 
     const entrar = React.useCallback(async (credenciais) => {
         const resposta = await authApi.login(credenciais);

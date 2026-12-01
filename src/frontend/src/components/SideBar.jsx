@@ -3,15 +3,12 @@ import home from "../assets/img/home.png";
 import configuracao from "../assets/img/configuracao.png";
 import perfil from "../assets/img/perfil.png";
 import React from "react";
-import { ChevronLeft, Inbox, Users } from "lucide-react";
+import { ChevronLeft, Inbox } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 
 function SideBar({ collapsed, setCollapsed }) {
   const location = useLocation();
-  const { usuario } = useAuth();
-  const isAdminTi = usuario?.perfil === "ti" && Boolean(usuario?.is_admin_ti);
-  const fotoUsuario = usuario?.foto_perfil_url || perfil;
+  const fotoUsuario = perfil;
 
   const linkClass = (ativo) =>
     `flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl min-w-14 md:min-w-0 md:p-1.5 md:rounded-lg transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
@@ -86,33 +83,6 @@ function SideBar({ collapsed, setCollapsed }) {
           </Link>
 
           <div className="hidden md:block w-14 h-0.5 bg-pri opacity-30 rounded" />
-
-          {isAdminTi && (
-            <>
-              <Link
-                to="/usuarios"
-                aria-label="Gerenciar usuários e perfis"
-                aria-current={location.pathname === "/usuarios" ? "page" : undefined}
-                className={linkClass(location.pathname === "/usuarios")}
-              >
-                <Users
-                  aria-hidden="true"
-                  className={`w-6 h-6 md:w-9 md:h-9 text-pri ${
-                    location.pathname === "/usuarios" ? "opacity-90" : "opacity-40 md:opacity-30"
-                  } hover:opacity-70 transition-opacity`}
-                  title="Usuários"
-                />
-                <span
-                  className={`text-[11px] font-semibold leading-none md:hidden ${
-                    location.pathname === "/usuarios" ? "text-pri" : "text-sec"
-                  }`}
-                >
-                  Usuários
-                </span>
-              </Link>
-              <div className="hidden md:block w-14 h-0.5 bg-pri opacity-30 rounded" />
-            </>
-          )}
         </div>
 
         <div className="contents md:flex md:flex-col md:items-center md:gap-5">

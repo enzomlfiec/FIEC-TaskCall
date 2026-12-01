@@ -3,7 +3,6 @@ import {
     Settings,
     Palette,
     Info,
-    Bell,
     UserRound,
     ChevronRight,
     Check,
@@ -43,7 +42,6 @@ function Configuracoes({
     const corTema = propCorTema !== undefined ? propCorTema : corTemaLocal;
     const setCorTema = propSetCorTema || setCorTemaLocal;
 
-    const [notificacoes, setNotificacoes] = React.useState(() => lerConfigLocal("notifications", true));
     const [symbolStatus, setSymbolStatus] = React.useState(() => lerConfigLocal("symbolStatus", true));
     const [simpleAnimsLocal, setSimpleAnimsLocal] = React.useState(() => {
         const val = lerConfigLocal("simpleAnims", false);
@@ -73,7 +71,7 @@ function Configuracoes({
         };
     }, []);
 
-    const ultimaAtualizacao = new Date().toLocaleDateString("pt-BR");
+    const ultimaAtualizacao = "01/12/2026";
     const temas = [
         { label: "Claro", value: true },
         { label: "Escuro", value: false },
@@ -89,12 +87,6 @@ function Configuracoes({
     function alterarTema(valor) {
         setCorTema(valor);
         localStorage.setItem("corTema", JSON.stringify(valor));
-    }
-
-    function alterarNotificacoes() {
-        const novoValor = !notificacoes;
-        setNotificacoes(novoValor);
-        localStorage.setItem("notifications", JSON.stringify(novoValor));
     }
 
     function alterarPreferencia(nome, valor, setter) {
@@ -167,30 +159,10 @@ function Configuracoes({
                                 </p>
                             </div>
 
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center justify-between gap-4">
-                                    <div className="flex items-center gap-3">
-                                        <Bell className="h-5 w-5 text-sec" />
-                                        <div>
-                                            <label htmlFor="cfg-notificacoes" className="cursor-pointer font-semibold text-pri">
-                                                Notificações
-                                            </label>
-                                            <p className="text-xs text-sec">Receber notificações do sistema.</p>
-                                        </div>
-                                    </div>
-
-                                    <input
-                                        id="cfg-notificacoes"
-                                        type="checkbox"
-                                        checked={notificacoes}
-                                        onChange={alterarNotificacoes}
-                                        className="h-5 w-5 cursor-pointer checkbox rounded border-2 border-borda/60 bg-fundo-razo text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                                    />
-                                </div>
-
+                            <div className="flex flex-col justify-center gap-4">
                                 <Link
                                     to="/usuario"
-                                    className="group mt-2 flex items-center justify-between gap-4 rounded-xl bg-fundo-razo p-4 text-pri transition-all duration-300 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                    className="group flex items-center justify-between gap-4 rounded-xl bg-fundo-razo p-4 text-pri transition-all duration-300 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 >
                                     <div className="flex items-center gap-3">
                                         <UserRound className="h-6 w-6 text-sec" />

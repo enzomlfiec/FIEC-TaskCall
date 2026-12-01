@@ -17,7 +17,7 @@ const Filtros = ({ filtrosSelecionados, setFiltrosSelecionados }) => {
     { id: "emProgresso", label: "Em Progresso", bg: "bg-sec-azul/10 border border-sec-azul/30 text-sec-azul" },
     { id: "urgentes", label: "Chamados Urgentes", bg: "bg-sec-vermelho/10 border border-sec-vermelho/30 text-sec-vermelho" },
     { id: "resolvido", label: "Resolvidos", bg: "bg-sec-verde/10 border border-sec-verde/30 text-sec-verde" },
-    ...(!isTi
+    ...(usuario?.perfil === "coordenador"
       ? [{ id: "recusado", label: "Recusados", bg: "bg-sec-vermelho/10 border border-sec-vermelho/30 text-sec-vermelho" }]
       : []),
   ];

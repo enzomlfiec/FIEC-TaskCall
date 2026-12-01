@@ -1,11 +1,9 @@
 import React from "react";
-import { UserRound, Mail, ShieldCheck, Settings, ChevronRight, X, LogOut, Users, Eye, ImagePlus } from "lucide-react";
+import { UserRound, Mail, ShieldCheck, Settings, ChevronRight, X, LogOut } from "lucide-react";
 import SideBar from "../SideBar";
 import perfilImg from "../../assets/img/perfil.png";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { authApi } from "../../services/api";
-import { alertaErro, alertaSucesso } from "../../utils/alertaSite";
 import { formatarDataTaskCall } from "../../utils/chamadoAdapter";
 
 const PERFIL_ROTULOS = {
@@ -15,81 +13,16 @@ const PERFIL_ROTULOS = {
 };
 
 function InfoUsuario({ collapsed, setCollapsed }) {
-    const { usuario, sair, atualizarUsuario } = useAuth();
+    const { usuario, sair } = useAuth();
     const navigate = useNavigate();
     const [floating, setFloating] = React.useState(false);
-    const [menuFotoAberto, setMenuFotoAberto] = React.useState(false);
-    const [enviandoFoto, setEnviandoFoto] = React.useState(false);
-    const menuFotoRef = React.useRef(null);
-    const inputFotoRef = React.useRef(null);
-    const foto = usuario?.foto_perfil_url || perfilImg;
+    const foto = perfilImg;
 
-    React.useEffect(() => {
-        if (!menuFotoAberto) return;
-
-        function handleClickOutside(e) {
-            if (menuFotoRef.current && !menuFotoRef.current.contains(e.target)) {
-                setMenuFotoAberto(false);
-            }
-        }
-
-        function handleKeyDown(e) {
-            if (e.key === "Escape") {
-                setMenuFotoAberto(false);
-            }
-        }
-
-        document.addEventListener("mousedown", handleClickOutside);
-        window.addEventListener("keydown", handleKeyDown);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [menuFotoAberto]);
-
-    async function handleAlterarFoto(event) {
-        const arquivo = event.target.files?.[0];
-        event.target.value = "";
-        if (!arquivo) return;
-
-        if (arquivo.size > 4 * 1024 * 1024) {
-            await alertaErro({
-                title: "Arquivo muito grande",
-                text: "A imagem deve ter no máximo 4 MB.",
-            });
-            return;
-        }
-
-        setEnviandoFoto(true);
-        try {
-            const resposta = await authApi.atualizarFoto(arquivo);
-            if (resposta?.usuario) {
-                atualizarUsuario(resposta.usuario);
-            }
-            await alertaSucesso({
-                title: "Foto atualizada",
-                text: resposta?.mensagem || "Sua foto de perfil foi atualizada com sucesso.",
-                timer: 1500,
-                showConfirmButton: false,
-            });
-        } catch (err) {
-            await alertaErro({
-                title: "Erro ao atualizar foto",
-                text: err.message || "Não foi possível salvar a nova foto de perfil.",
-            });
-        } finally {
-            setEnviandoFoto(false);
-        }
-    }
-
-    const isAdminTi = usuario?.perfil === "ti" && Boolean(usuario?.is_admin_ti);
     const nome = usuario?.nome || "Usuário FIEC";
     const funcao = usuario?.funcao || "Sem função atribuída";
-    const rmExibido = usuario?.possui_rm && usuario?.rm ? usuario.rm : "Não aplicável";
+    const temRm = Boolean(usuario?.possui_rm && usuario?.rm);
     const email = usuario?.email || "-";
-    const tipoAcesso = isAdminTi
-        ? "Equipe de TI (Administrador)"
-        : PERFIL_ROTULOS[usuario?.perfil] || usuario?.perfil || "-";
+    const tipoAcesso = PERFIL_ROTULOS[usuario?.perfil] || usuario?.perfil || "-";
     const dataCadastro = usuario?.created_at ? formatarDataTaskCall(usuario.created_at) : "-";
     const ultimoAcesso = usuario?.ultimo_acesso_em
         ? formatarDataTaskCall(usuario.ultimo_acesso_em)
@@ -98,7 +31,7 @@ function InfoUsuario({ collapsed, setCollapsed }) {
 
     const dadosPessoais = [
         { label: "Nome", value: nome },
-        { label: "RM", value: rmExibido },
+        ...(temRm ? [{ label: "RM", value: usuario.rm }] : []),
         { label: "E-mail", value: email },
     ];
 
@@ -134,84 +67,22 @@ function InfoUsuario({ collapsed, setCollapsed }) {
                                 </p>
                             </div>
                         </div>
-
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            className="inline-flex items-center gap-2 rounded-xl bg-fundo-razo border border-borda/30 px-4 py-2.5 text-sm font-semibold text-pri cursor-pointer hover:bg-sec-vermelho hover:text-white transition-all focus-visible:outline-2 focus-visible:outline-accent"
-                        >
-                            <LogOut className="w-4 h-4" />
-                            Sair da conta
-                        </button>
                     </div>
 
                     <section className="w-full flex flex-col sm:flex-row items-center sm:items-center gap-6 bg-fundo-medio/80 border-2 border-borda/30 rounded-3xl p-6 shadow-lg shadow-black/20 transition-all duration-300 hover:brightness-110">
-                        <div ref={menuFotoRef} className="relative flex shrink-0">
-                            <div
-                                role="button"
-                                tabIndex={0}
-                                aria-label="Opções da foto do perfil"
-                                aria-expanded={menuFotoAberto}
+                        <div className="relative flex shrink-0">
+                            <button
+                                type="button"
+                                aria-label="Ampliar imagem do perfil"
                                 className="flex shrink-0 items-center justify-center w-32 h-32 rounded-full bg-fundo-medio border-2 hover:brightness-125 transition-all duration-300 cursor-pointer p-2 border-borda shadow-lg overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                                onClick={() => setMenuFotoAberto((v) => !v)}
-                                onKeyDown={(e) => {
-                                    if (e.key === "Enter" || e.key === " ") {
-                                        e.preventDefault();
-                                        setMenuFotoAberto((v) => !v);
-                                    }
-                                }}
+                                onClick={() => setFloating(true)}
                             >
                                 <img
                                     className="w-full h-full shrink-0 rounded-full object-cover transition-opacity"
                                     src={foto}
                                     alt="Ícone do usuário"
-                                    onError={(e) => {
-                                        e.currentTarget.src = perfilImg;
-                                    }}
                                 />
-                            </div>
-
-                            <input
-                                ref={inputFotoRef}
-                                type="file"
-                                accept="image/png,image/jpeg,image/webp,image/gif"
-                                className="hidden"
-                                onChange={handleAlterarFoto}
-                            />
-
-                            {menuFotoAberto && (
-                                <div
-                                    role="menu"
-                                    aria-label="Ações da foto do perfil"
-                                    className="absolute top-full left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mt-2 w-48 z-[999] rounded-2xl border border-borda/40 bg-fundo-medio shadow-2xl overflow-hidden py-1.5"
-                                >
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        onClick={() => {
-                                            setMenuFotoAberto(false);
-                                            setFloating(true);
-                                        }}
-                                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium text-pri hover:bg-fundo-razo/70 transition-colors cursor-pointer"
-                                    >
-                                        <Eye className="w-4 h-4 text-sec" />
-                                        Ver imagem
-                                    </button>
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        disabled={enviandoFoto}
-                                        onClick={() => {
-                                            setMenuFotoAberto(false);
-                                            inputFotoRef.current?.click();
-                                        }}
-                                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium text-pri hover:bg-fundo-razo/70 transition-colors cursor-pointer disabled:opacity-50"
-                                    >
-                                        <ImagePlus className="w-4 h-4 text-accent" />
-                                        {enviandoFoto ? "Enviando..." : "Alterar imagem"}
-                                    </button>
-                                </div>
-                            )}
+                            </button>
                         </div>
 
                         <div className="flex flex-col gap-2 flex-1 text-center sm:text-left">
@@ -265,6 +136,17 @@ function InfoUsuario({ collapsed, setCollapsed }) {
                                     </div>
                                 ))}
                             </div>
+
+                            <div className="mt-6 flex justify-start">
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    className="inline-flex items-center gap-2 rounded-xl bg-fundo-razo border border-borda/30 px-4 py-2.5 text-sm font-semibold text-pri cursor-pointer hover:bg-sec-vermelho hover:text-white transition-all focus-visible:outline-2 focus-visible:outline-accent"
+                                >
+                                    <LogOut className="w-4 h-4" />
+                                    Sair da conta
+                                </button>
+                            </div>
                         </article>
 
                         <article className="bg-fundo-medio/80 border-2 border-borda/30 rounded-3xl p-6 transition-all duration-300 hover:brightness-110">
@@ -300,26 +182,6 @@ function InfoUsuario({ collapsed, setCollapsed }) {
                             </div>
                         </article>
                     </section>
-
-                    {isAdminTi && (
-                        <Link
-                            to="/usuarios"
-                            className="group w-full flex items-center justify-between gap-5 mt-5 p-5 text-left bg-fundo-medio/80 border-2 border-borda/30 rounded-3xl text-pri cursor-pointer transition-all duration-300 hover:brightness-125 hover:border-borda/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                        >
-                            <div className="flex flex-row gap-5">
-                                <div className="flex items-center justify-center w-12 h-12 shrink-0 rounded-xl bg-sec-azul text-white transition-all duration-300 group-hover:opacity-80">
-                                    <Users className="w-7 h-7" />
-                                </div>
-                                <div className="flex flex-col flex-1">
-                                    <span className="text-lg font-bold">Gerenciar Usuários e Perfis</span>
-                                    <span className="text-sec text-sm">
-                                        Cadastre, edite, inative contas e atribua permissões institucionais.
-                                    </span>
-                                </div>
-                            </div>
-                            <ChevronRight className="w-7 h-7 text-borda transition-all duration-300 group-hover:text-pri group-hover:translate-x-1" />
-                        </Link>
-                    )}
 
                     <Link
                         to="/configuracoes"
@@ -364,9 +226,6 @@ function InfoUsuario({ collapsed, setCollapsed }) {
                             src={foto}
                             alt="Ícone do usuário"
                             onClick={(e) => e.stopPropagation()}
-                            onError={(e) => {
-                                e.currentTarget.src = perfilImg;
-                            }}
                         />
                     </div>
                 </div>

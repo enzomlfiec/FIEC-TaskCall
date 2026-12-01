@@ -14,12 +14,6 @@ export const STATUS_OFICIAIS = [
     "recusado",
 ];
 
-export const STATUS_TI_PERMITIDOS = [
-    "naoVisualizado",
-    "emProgresso",
-    "resolvido",
-];
-
 export const STATUS_META = {
     emAnalise: {
         id: "emAnalise",
@@ -73,26 +67,31 @@ export const PRIORIDADE_META = {
     },
 };
 
-export function isProfessor(usuario) {
-    return String(usuario?.funcao || "").trim().toLowerCase() === "professor";
+export function podeCriarChamado(usuario) {
+    return usuario?.perfil === "usuario" || usuario?.perfil === "coordenador";
 }
 
 export function isTecnicoTi(usuario) {
-    if (usuario?.perfil === "ti") {
-        return true;
-    }
-    const funcao = String(usuario?.funcao || "").trim().toLowerCase();
-    return funcao === "técnico" || funcao === "tecnico";
+    return usuario?.perfil === "ti";
 }
 
 export function normalizarPrioridade(prioridade) {
     return String(prioridade || "").trim().toUpperCase() === "URGENTE" ? "URGENTE" : "Regular";
 }
 
+const STATUS_ATIVOS_URGENCIA = new Set(["emAnalise", "naoVisualizado", "emProgresso"]);
+
+export function isUrgenteAtivo(chamado) {
+    return (
+        normalizarPrioridade(chamado?.prioridade) === "URGENTE" &&
+        STATUS_ATIVOS_URGENCIA.has(chamado?.status)
+    );
+}
+
 export function ordenarComUrgentesPrimeiro(lista = [], comparadorSecundario = null) {
     return [...lista].sort((a, b) => {
-        const prioA = normalizarPrioridade(a?.prioridade) === "URGENTE" ? 0 : 1;
-        const prioB = normalizarPrioridade(b?.prioridade) === "URGENTE" ? 0 : 1;
+        const prioA = isUrgenteAtivo(a) ? 0 : 1;
+        const prioB = isUrgenteAtivo(b) ? 0 : 1;
         if (prioA !== prioB) {
             return prioA - prioB;
         }

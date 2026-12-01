@@ -1,8 +1,9 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { podeCriarChamado } from "../utils/chamadoAdapter";
 
-function ProtectedRoute({ children, requireAdminTi = false, requireProfessor = false }) {
+function ProtectedRoute({ children, requireCriacaoChamado = false }) {
     const { autenticado, carregando, usuario } = useAuth();
 
     if (carregando) {
@@ -17,11 +18,7 @@ function ProtectedRoute({ children, requireAdminTi = false, requireProfessor = f
         return <Navigate to="/login" replace />;
     }
 
-    if (requireAdminTi && (usuario?.perfil !== "ti" || !usuario?.is_admin_ti)) {
-        return <Navigate to="/tela-principal" replace />;
-    }
-
-    if (requireProfessor && String(usuario?.funcao || "").trim().toLowerCase() !== "professor") {
+    if (requireCriacaoChamado && !podeCriarChamado(usuario)) {
         return <Navigate to="/inbox" replace />;
     }
 

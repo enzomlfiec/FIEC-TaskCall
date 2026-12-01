@@ -23,9 +23,11 @@ const TelaPrincipal = ({ collapsed, setCollapsed }) => {
     const { usuario } = useAuth();
     const [chamados, setChamados] = React.useState([]);
     const [carregando, setCarregando] = React.useState(true);
+    const [erroCarga, setErroCarga] = React.useState("");
 
     const carregarPainel = React.useCallback(async () => {
         setCarregando(true);
+        setErroCarga("");
         try {
             const listaBruta = await chamadosApi.listar();
             const favSet = new Set(lerFavoritosUsuario(usuario?.id_usuario));
@@ -33,8 +35,8 @@ const TelaPrincipal = ({ collapsed, setCollapsed }) => {
                 ? listaBruta.map((item) => adaptarChamadoApi(item, favSet))
                 : [];
             setChamados(ordenarComUrgentesPrimeiro(adaptados));
-        } catch {
-            // Mantém estado vazio em caso de falha momentânea
+        } catch (err) {
+            setErroCarga(err.message || "Não foi possível carregar os chamados recentes.");
         } finally {
             setCarregando(false);
         }
@@ -126,15 +128,28 @@ const TelaPrincipal = ({ collapsed, setCollapsed }) => {
                                 className="select-none flex flex-col gap-2.5 sm:gap-3 w-full pointer-events-none"
                             >
                                 {carregando ? (
-                                    <p className="py-10 text-center text-sec">Carregando chamados recentes...</p>
+                                    <div className="flex flex-col gap-2.5 sm:gap-3" aria-label="Carregando chamados recentes">
+                                        {[0, 1, 2, 3].map((i) => (
+                                            <div key={i} className="h-12 w-full rounded-2xl bg-fundo-razo/70 animate-pulse" />
+                                        ))}
+                                    </div>
+                                ) : erroCarga ? (
+                                    <p className="py-10 text-center text-sec-vermelho">{erroCarga}</p>
                                 ) : chamados.length === 0 ? (
-                                    <p className="py-10 text-center text-sec">Nenhum chamado registrado ainda.</p>
+                                    <div className="flex flex-col items-center justify-center gap-4 py-10">
+                                        <p className="text-center text-sec">Nenhum chamado encontrado...</p>
+                                        <div
+                                            role="img"
+                                            aria-label="Nenhum chamado encontrado"
+                                            className="w-32 sm:w-40 aspect-[484/645] bg-sec/50 select-none [mask-image:url('/assets/sem-chamados.svg')] [mask-repeat:no-repeat] [mask-position:center] [mask-size:contain]"
+                                        />
+                                    </div>
                                 ) : (
                                     chamados.slice(0, 12).map((chamado, index) => (
                                         <ChamadoBullet
                                             key={chamado.id ?? index}
                                             index={chamado.id}
-                                            mockInfo={chamado}
+                                            chamado={chamado}
                                         />
                                     ))
                                 )}

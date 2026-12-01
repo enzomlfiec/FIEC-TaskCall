@@ -1,9 +1,25 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
+const TOKEN_STORAGE_KEY = "taskcall:token";
 
-let authToken = null;
+let authToken = (() => {
+    try {
+        return sessionStorage.getItem(TOKEN_STORAGE_KEY) || null;
+    } catch {
+        return null;
+    }
+})();
 
 export function setAuthToken(token) {
     authToken = token || null;
+    try {
+        if (authToken) {
+            sessionStorage.setItem(TOKEN_STORAGE_KEY, authToken);
+        } else {
+            sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+        }
+    } catch {
+        // Ignora caso sessionStorage não esteja disponível
+    }
 }
 
 export function getAuthToken() {
@@ -95,11 +111,6 @@ export const authApi = {
     register: (dados) =>
         apiRequest("/registro", { method: "POST", body: dados, skipAuthReset: true }),
     me: () => apiRequest("/me"),
-    atualizarFoto: (arquivo) => {
-        const formData = new FormData();
-        formData.append("foto", arquivo);
-        return apiRequest("/me/foto", { method: "POST", body: formData });
-    },
     logout: () => apiRequest("/logout", { method: "POST" }),
     health: () => apiRequest("/health", { skipAuthReset: true }),
 };
@@ -110,21 +121,4 @@ export const chamadosApi = {
     criar: (dados) => apiRequest("/chamados", { method: "POST", body: dados }),
     triar: (id, dados) => apiRequest(`/chamados/${id}/triagem`, { method: "PATCH", body: dados }),
     atualizarStatus: (id, dados) => apiRequest(`/chamados/${id}/status`, { method: "PATCH", body: dados }),
-    atualizarPrioridade: (id, dados) => apiRequest(`/chamados/${id}/prioridade`, { method: "PATCH", body: dados }),
-    registrarAtendimento: (id, dados) => apiRequest(`/chamados/${id}/atendimentos`, { method: "POST", body: dados }),
-    reabrir: (id, dados) => apiRequest(`/chamados/${id}/reabrir`, { method: "POST", body: dados }),
-};
-
-export const notificacoesApi = {
-    listar: () => apiRequest("/notificacoes"),
-    marcarLida: (id) => apiRequest(`/notificacoes/${id}/lida`, { method: "PATCH" }),
-    marcarTodasLidas: () => apiRequest("/notificacoes/marcar-todas-lidas", { method: "POST" }),
-};
-
-export const usuariosAdminApi = {
-    listar: (filtros = {}) => apiRequest(`/usuarios${buildQueryString(filtros)}`),
-    criar: (dados) => apiRequest("/usuarios", { method: "POST", body: dados }),
-    atualizar: (id, dados) => apiRequest(`/usuarios/${id}`, { method: "PUT", body: dados }),
-    inativar: (id, ativo) => apiRequest(`/usuarios/${id}/inativar`, { method: "PATCH", body: { ativo } }),
-    remover: (id) => apiRequest(`/usuarios/${id}`, { method: "DELETE" }),
 };
