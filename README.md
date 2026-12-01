@@ -173,10 +173,16 @@ A documentação do projeto está disponível na pasta [`docs/`](docs/):
 Trabalho de Conclusão de Curso (TCC) — **Técnico em Informática para Internet**  
 **Fundação Indaiatubana de Educação e Cultura (FIEC)** • Indaiatuba/SP • 2026
 
-| Integrantes | Orientação |
-| --- | --- |
-| Ana Claudia Pereira | Prof. Adileine Carla Ferraz |
-| Enzo Meneghin Lustosa | |
-| Kauan Akihiro | |
-| Lucas Evangelista Dourado | |
-| Natan da Silva Goldoni | |
+Integrantes:
+- Ana Claudia Pereira
+- Enzo Meneghin Lustosa
+- Kauan Akihiro
+- Lucas Evangelista Dourado
+- Natan da Silva Goldoni
+
+Orientadora: Prof. Adileine Carla Ferraz
+
+Agradecemos a todos os professores da FIEC que contribuíram direta ou indiretamente para a nossa formação e para a construção do FIEC TaskCall.
+Em especial, deixamos nosso obrigado à Prof. Adileine Carla Ferraz pela orientação,
+ao Prof. Gustavo Guerreiro Lima Dias da Silva. e à Prof. Tathiana Lacotis Kokumai pelos ensinamentos e feedbacks ao longo do curso, 
+e à coordenadora Ana Maria Picolomini pelo suporte durante o projeto.
