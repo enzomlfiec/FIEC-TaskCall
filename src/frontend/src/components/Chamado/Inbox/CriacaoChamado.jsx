@@ -75,7 +75,7 @@ function CriacaoChamado() {
     React.useEffect(() => {
         if (campoSala !== "") {
             const numero = parseInt(campoSala, 10);
-            setNumeroSala(!isNaN(numero) && numero > 0);
+            setNumeroSala(!isNaN(numero) && numero >= 1 && numero <= 40);
         } else {
             setNumeroSala(false);
         }
@@ -100,7 +100,7 @@ function CriacaoChamado() {
         if (!campoNumeroSala) {
             await alertaAviso({
                 title: "Número da sala inválido",
-                text: "Informe um número válido para a sala antes de enviar o chamado.",
+                text: "Informe um número de sala válido entre 1 e 40 antes de enviar o chamado.",
             });
             return;
         }
@@ -237,13 +237,14 @@ function CriacaoChamado() {
                             type="number"
                             required
                             min={1}
+                            max={40}
                             value={campoSala}
                             onChange={(e) => setSala(e.target.value)}
-                            placeholder="Ex: 39"
+                            placeholder="Ex: 39 (1 a 40)"
                             className="w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-md border border-borda bg-fundo-razo p-3 text-pri placeholder:text-sec/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         />
                         {campoSala !== "" && !campoNumeroSala && (
-                            <p className="text-sm text-accent">Precisa ser um número válido</p>
+                            <p className="text-sm text-accent">O número da sala deve estar entre 1 e 40</p>
                         )}
                     </div>
 

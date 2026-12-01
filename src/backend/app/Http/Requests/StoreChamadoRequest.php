@@ -21,7 +21,7 @@ class StoreChamadoRequest extends FormRequest
     {
         return [
             'titulo' => 'required|string|max:100',
-            'sala' => 'required|integer|min:1|max:99999',
+            'sala' => 'required|integer|min:1|max:40',
             'categoria' => 'required|string|max:30',
             'dispositivo' => 'required|string|max:100',
             'descricao' => 'required|string|max:150',
@@ -36,6 +36,8 @@ class StoreChamadoRequest extends FormRequest
             'titulo.required' => 'O título do chamado é obrigatório.',
             'sala.required' => 'O número da sala é obrigatório.',
             'sala.integer' => 'O número da sala deve ser um valor numérico.',
+            'sala.min' => 'O número da sala deve estar entre 1 e 40.',
+            'sala.max' => 'O número da sala deve estar entre 1 e 40.',
             'categoria.required' => 'Selecione uma categoria.',
             'dispositivo.required' => 'Informe o dispositivo.',
             'descricao.required' => 'A descrição do problema é obrigatória.',
