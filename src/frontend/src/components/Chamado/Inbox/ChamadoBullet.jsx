@@ -198,7 +198,7 @@ const ChamadoBullet = ({
                 id="ChamadoBullet"
                 className={`flex w-full min-w-0 items-center gap-2 sm:gap-3 rounded-2xl bg-fundo-razo px-3 sm:px-4 py-1 font-semibold shadow-sm transition-all duration-200 cursor-pointer ${
                     checkado
-                        ? "border-2 border-accent bg-fundo-medio ring-1 ring-accent/50"
+                        ? "border-2 border-pri bg-fundo-medio ring-1 ring-pri/40"
                         : urgenteAtivo
                           ? "border-2 border-sec-vermelho hover:bg-fundo-medio/80"
                           : "border border-borda/15 hover:border-borda/40 hover:bg-fundo-medio/80"

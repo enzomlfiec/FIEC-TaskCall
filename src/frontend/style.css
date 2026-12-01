@@ -1,7 +1,12 @@
 @import "tailwindcss";
+@import url(./public/assets/fonts/open-sans.css);
 
 .poppins {
-    font-family: "Poppins", sans-serif;
+    font-family: "Poppins", sans-serif !important;
+}
+
+.open-sans {
+    font-family: "Open Sans", sans-serif
 }
 
 @theme {
@@ -125,8 +130,8 @@
 .checkboxTrue {
     border-radius: 6px;
     cursor: pointer;
-    border: 2px solid var(--color-accent);
-    background-color: var(--color-accent);
+    border: 2px solid var(--color-pri);
+    background-color: var(--color-pri);
     height: 22px;
     width: 22px;
     display: inline-block;

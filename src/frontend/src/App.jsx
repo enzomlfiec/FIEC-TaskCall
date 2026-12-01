@@ -83,7 +83,7 @@ function App() {
   return (
     <div
       className={`${isClaro ? "claro scheme-light" : "scheme-dark"} min-h-screen ${
-        simpleAnims ? "reduce-motion **:duration-0 **:transition-none" : ""
+        simpleAnims ? "reduce-motion **:duration-0 **:transition-none" : " open-sans"
       }`}
     >
       <Routes>
