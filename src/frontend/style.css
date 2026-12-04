@@ -1,5 +1,5 @@
-@import "tailwindcss";
 @import url(./public/assets/fonts/open-sans.css);
+@import "tailwindcss";
 
 .poppins {
     font-family: "Poppins", sans-serif !important;
