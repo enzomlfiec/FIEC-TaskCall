@@ -148,7 +148,7 @@ O comando `php artisan migrate:fresh --seed` popula o banco com contas instituci
 | --- | --- | --- | --- |
 | Coordenação | Ana Picolomini | `ana.picolomini@fiec.edu.br` | `admin1234` |
 | Solicitante | Gustavo Dias | `gustavo.dias@fiec.edu.br` | `prof1234` |
-| Solicitante | Tathiana Kokumia | `tathiana.kokumia@fiec.edu.br` | `prof1234` |
+| Solicitante | Tathiana Kokumai | `tathiana.kokumai@fiec.edu.br` | `prof1234` |
 | Solicitante | Adileine Carla Ferraz | `adileine.ferraz@fiec.edu.br` | `prof1234` |
 | Equipe de TI | Ana Claudia Pereira | `12345` ou `ana12345@fiec.edu.br` | `ti123456` |
 | Equipe de TI | Enzo Meneghin Lustosa | `00401` ou `enzo00401@fiec.edu.br` | `ti123456` |
