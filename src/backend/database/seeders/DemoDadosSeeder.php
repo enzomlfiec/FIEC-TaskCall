@@ -25,7 +25,7 @@ class DemoDadosSeeder extends Seeder
         // 1. Professores reais da FIEC (3 contas)
         $professoresDados = [
             ['nome' => 'Gustavo Dias', 'email' => 'gustavo.dias@fiec.edu.br', 'funcao' => 'Professor'],
-            ['nome' => 'Tathiana Kokumia', 'email' => 'tathiana.kokumia@fiec.edu.br', 'funcao' => 'Professora'],
+            ['nome' => 'Tathiana Kokumai', 'email' => 'tathiana.kokumai@fiec.edu.br', 'funcao' => 'Professora'],
             ['nome' => 'Adileine Carla Ferraz', 'email' => 'adileine.ferraz@fiec.edu.br', 'funcao' => 'Professora'],
         ];
 
